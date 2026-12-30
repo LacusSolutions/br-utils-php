@@ -5,6 +5,7 @@
 ### Improvements
 
 - **Error messages**: `CnpjCheckDigitsInputLengthException` refers to "characters" instead of "digits" to match alphanumeric input support.
+- **Dependency rename** — Runtime dependency `lacus/utils` replaced with `lacus/br-utils-commons` (`^1.0`); internal imports moved to `Lacus\BrUtils\Commons\`.
 
 ## 1.1.0
 

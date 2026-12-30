@@ -17,7 +17,7 @@ Step-by-step checklist for adding a new package to the br-utils-php monorepo. Ad
 - **Developer approval is required** before adding any new package or dependency. Stop and confirm before starting. See [`.agents/dependencies.md`](dependencies.md).
 - Identify the archetype (DV / Val / Fmt / Gen / Foundation / Aggregator); this determines the `src/` layout. See [`.agents/package-arch.md`](package-arch.md).
 - Identify the canonical sibling package to clone from (table below).
-- All new packages must use the **v2** pattern (Pest, `Lacus\BrUtils\{Cpf|Cnpj}\` namespace, full Exceptions/). Do not scaffold new packages in the v1 style.
+- All new packages must use the **v2** pattern (Pest, `Lacus\BrUtils\{Cpf|Cnpj}\` namespace, full Exceptions/). Do not scaffold new packages in the v1 style. The foundation `commons` package is the exception: it uses `Lacus\BrUtils\Commons\` and keeps its PHPUnit 10 suite.
 
 ## Clone-from table
 
@@ -29,7 +29,7 @@ Step-by-step checklist for adding a new package to the br-utils-php monorepo. Ad
 | `{domain}-dv` | `cnpj-dv` |
 | `{domain}-utils` (aggregator) | `cnpj-utils` |
 | `br-*` (multi-domain aggregator) | `br-utils` |
-| Foundation utility | `utils` |
+| Foundation utility | `commons` |
 
 ## Step 1: Create the package directory
 
@@ -95,7 +95,7 @@ Copy from the sibling package of the same archetype and update all package-speci
   },
   "require": {
     "php": "^8.2",
-    "lacus/utils": "^1.0"
+    "lacus/br-utils-commons": "^1.0"
   },
   "require-dev": {
     "pestphp/pest": "^3.8"

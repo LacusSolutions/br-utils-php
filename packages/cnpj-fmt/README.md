@@ -28,7 +28,7 @@ A PHP utility to format CNPJ (Brazilian Business Tax ID).
 - ✅ **Masking**: Optional hiding of a character range with a configurable replacement string (`hidden`, `hiddenKey`, `hiddenStart`, `hiddenEnd`)
 - ✅ **HTML & URL output**: Optional `escape` (HTML entities) and `encode` (URI component encoding, similar to JavaScript `encodeURIComponent`)
 - ✅ **Length errors without throwing**: Invalid length after sanitization is handled via `onFail` (default returns an empty string)
-- ✅ **Minimal dependencies**: Only [`lacus/utils`](https://packagist.org/packages/lacus/utils)
+- ✅ **Minimal dependencies**: Only [`lacus/br-utils-commons`](https://packagist.org/packages/lacus/br-utils-commons)
 - ✅ **Error handling**: Type errors for wrong API use; option validation via dedicated exceptions
 
 ## Installation

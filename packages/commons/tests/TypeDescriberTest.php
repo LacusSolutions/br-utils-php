@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Lacus\Utils\Tests;
+namespace Lacus\BrUtils\Tests\Commons;
 
-use Lacus\Utils\TypeDescriber;
+use Lacus\BrUtils\Commons\TypeDescriber;
 use PHPUnit\Framework\TestCase;
 
 final class TypeDescriberTest extends TestCase

@@ -12,7 +12,7 @@ Utilitário em PHP para calcular os dígitos verificadores de CPF (Cadastro de P
 - ✅ **Avaliação lazy**: Dígitos verificadores são calculados apenas quando acessados (via propriedades)
 - ✅ **Cache**: Valores calculados são armazenados em cache para acessos subsequentes
 - ✅ **API estilo propriedades**: `first`, `second`, `both`, `cpf` (via `__get` mágico)
-- ✅ **Dependências mínimas**: Apenas [`lacus/utils`](https://packagist.org/packages/lacus/utils)
+- ✅ **Dependências mínimas**: Apenas [`lacus/br-utils-commons`](https://packagist.org/packages/lacus/br-utils-commons)
 - ✅ **Tratamento de erros**: Tipos específicos para tipo, tamanho e CPF inválido (semântica `TypeError` vs `Exception`)
 
 ## Instalação

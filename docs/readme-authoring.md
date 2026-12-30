@@ -8,7 +8,7 @@ The root `README.md` at `php/README.md` documents `lacus/br-utils`. Edit it dire
 
 ## Portuguese parity
 
-English `README.md` is the source of truth for structure and content. Any change to a package's `README.md` must be reflected in that package's `README.pt.md` (faithful translation), **except** the English-only elements listed below. V2 packages have both; v1 CPF packages currently have English only; add `README.pt.md` during v2 migration.
+English `README.md` is the source of truth for structure and content. Any change to a package's `README.md` must be reflected in that package's `README.pt.md` (faithful translation), **except** the English-only elements listed below. V2 packages have both; v1 CPF packages and the `commons` foundation package currently have English only; add `README.pt.md` during v2 migration.
 
 **Omit from `README.pt.md` (English `README.md` only):**
 
@@ -31,7 +31,7 @@ Package `CHANGELOG.md` files are edited manually. READMEs link to the changelog 
 
 | Archetype | Examples | Distinct traits |
 |-----------|----------|-----------------|
-| **Foundation** | `utils` | H1 title; per-class API docs; no formatter/generator/validator usage sections |
+| **Foundation** | `commons` | H1 title; per-class API docs; no formatter/generator/validator usage sections |
 | **Single-purpose** | `cnpj-fmt`, `cnpj-val`, `cnpj-gen`, `cnpj-dv`, `cpf-*` | Cover image; Usage + API; options tables; class + helper function pattern |
 | **Aggregator** | `cnpj-utils`, `cpf-utils` | Cover image; wraps sub-packages; Usage inlines sub-package options; links to sub-package READMEs for full error details |
 | **Top aggregator** | `br-utils` | Cover image; wraps both domains; links to domain aggregator READMEs |

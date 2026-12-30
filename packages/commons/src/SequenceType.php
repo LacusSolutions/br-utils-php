@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Lacus\Utils;
+namespace Lacus\BrUtils\Commons;
 
 /**
  * Character type for random sequence generation (mirrors JS SequenceType).

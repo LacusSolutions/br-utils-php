@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-namespace Lacus\Utils\Tests;
+namespace Lacus\BrUtils\Tests\Commons;
 
-use Lacus\Utils\SequenceGenerator;
-use Lacus\Utils\SequenceType;
+use Lacus\BrUtils\Commons\SequenceGenerator;
+use Lacus\BrUtils\Commons\SequenceType;
 use PHPUnit\Framework\TestCase;
 
 final class SequenceGeneratorTest extends TestCase

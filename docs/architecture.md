@@ -8,7 +8,7 @@ The PHP monorepo currently has **two coexisting generations**. The target genera
 
 | Generation | Applies to | Namespace | Test runner |
 |------------|------------|-----------|-------------|
-| **v2 (target)** | All CNPJ packages, `cpf-dv`, `utils` | `Lacus\BrUtils\{Cpf\|Cnpj}\`, `Lacus\Utils\` | Pest 3 |
+| **v2 (target)** | All CNPJ packages, `cpf-dv`, `commons` | `Lacus\BrUtils\{Cpf\|Cnpj\|Commons}\` | Pest 3 (PHPUnit 10 for `commons`) |
 | **v1 (legacy)** | `cpf-fmt`, `cpf-gen`, `cpf-val`, `cpf-utils`, `br-utils` (main) | `Lacus\{CpfFmt\|CpfGen\|CpfVal\|CpfUtils}\` | PHPUnit 10 |
 
 When migrating a v1 package to v2, follow the CNPJ packages (`cnpj-fmt`, `cnpj-gen`, `cnpj-val`) as the canonical reference.
@@ -21,7 +21,7 @@ When migrating a v1 package to v2, follow the CNPJ packages (`cnpj-fmt`, `cnpj-g
 | **Val** (validator) | `cpf-val`, `cnpj-val` | Main class + snake_case helper + Options |
 | **Fmt** (formatter) | `cpf-fmt`, `cnpj-fmt` | Main class + snake_case helper + Options |
 | **Gen** (generator) | `cpf-gen`, `cnpj-gen` | Main class + snake_case helper + Options |
-| **Foundation** | `utils` | Named classes only; no aggregator |
+| **Foundation** | `commons` | Named classes only; no aggregator |
 | **Aggregator** | `cpf-utils`, `cnpj-utils`, `br-utils` | Facade class wrapping leaf packages |
 
 ## Canonical `src/` layout
@@ -55,7 +55,7 @@ src/
     {Domain}ValidationType.php
 ```
 
-### Foundation (`utils`)
+### Foundation (`commons`)
 
 ```
 src/
@@ -199,10 +199,10 @@ Defaults live as `public const` class constants. The constructor validates optio
 ## Dependency direction
 
 ```
-utils → {cpf,cnpj}-dv → {cpf,cnpj}-{fmt,gen,val} → {cpf,cnpj}-utils → br-utils
+commons → {cpf,cnpj}-dv → {cpf,cnpj}-{fmt,gen,val} → {cpf,cnpj}-utils → br-utils
 ```
 
-Upstream packages must not import downstream ones. `utils` is a leaf with no internal deps. To inspect the live graph from `composer.json` declarations, run `php run deps` (see [dependencies](dependencies.md#inspecting-internal-dependencies)).
+Upstream packages must not import downstream ones. `commons` (`lacus/br-utils-commons`) is a leaf with no internal deps. To inspect the live graph from `composer.json` declarations, run `php run deps` (see [dependencies](dependencies.md#inspecting-internal-dependencies)).
 
 ## Reference packages
 
@@ -212,6 +212,6 @@ Upstream packages must not import downstream ones. `utils` is a leaf with no int
 | Fmt | `cnpj-fmt` | `src/CnpjFormatter.php`, `src/CnpjFormatterOptions.php`, `src/cnpj-fmt.php` |
 | Val | `cnpj-val` | `src/CnpjValidator.php`, `src/CnpjValidatorOptions.php`, `src/Enums/` |
 | Gen | `cnpj-gen` | `src/CnpjGenerator.php`, `src/CnpjGeneratorOptions.php`, `src/Enums/` |
-| Foundation | `utils` | `src/HtmlUtils.php`, `src/TypeDescriber.php` |
+| Foundation | `commons` | `src/HtmlUtils.php`, `src/TypeDescriber.php` |
 | Aggregator | `cnpj-utils` | `src/CnpjUtils.php` |
 | Top aggregator | `br-utils` | `src/BrUtils.php`, `src/Cpf/`, `src/Cnpj/` |

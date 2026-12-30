@@ -29,7 +29,7 @@ A PHP utility to calculate check digits on CNPJ (Brazilian Business Tax ID).
 - ✅ **Lazy evaluation**: Check digits are calculated only when accessed (via properties)
 - ✅ **Caching**: Calculated values are cached for subsequent access
 - ✅ **Property-style API**: `first`, `second`, `both`, `cnpj` (via magic `__get`)
-- ✅ **Minimal dependencies**: Only [`lacus/utils`](https://packagist.org/packages/lacus/utils)
+- ✅ **Minimal dependencies**: Only [`lacus/br-utils-commons`](https://packagist.org/packages/lacus/br-utils-commons)
 - ✅ **Error handling**: Specific types for type, length, and invalid CNPJ scenarios (`TypeError` vs `Exception` semantics)
 
 ## Installation

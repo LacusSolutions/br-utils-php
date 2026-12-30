@@ -38,14 +38,16 @@ Per matrix cell:
 
 ## Release workflow (`.github/workflows/release.yml`)
 
-Triggered by **manual `workflow_dispatch`** only. Inputs: `package` (required), `version` (optional; defaults to latest section in `CHANGELOG.md`).
+Triggered by **manual `workflow_dispatch`** only. Inputs: `package` (required, the package folder name), `version` (optional; defaults to latest section in `CHANGELOG.md`).
 
 Steps:
 1. Run lint + test for the package (same reusable workflows as CI)
 2. Extract release notes from `packages/<pkg>/CHANGELOG.md` via `php run release` (`scripts/Commands/ReleaseCommand.php`)
 3. Validate that a `{pkg}/main` branch exists
-4. Create a GitHub Release with tag `lacus/<pkg>@X.Y.Z`
-5. Push the version tag to the standalone subtree repo `LacusSolutions/br-utils-php_{pkg}`
+4. Create a GitHub Release with tag `lacus/<composer-name>@X.Y.Z`
+5. Push the version tag to the standalone subtree repo `LacusSolutions/br-utils-php_{composer-name}`
+
+`<composer-name>` is the part of the package's `composer.json` `"name"` after the `lacus/` vendor prefix (for example `br-utils-commons` for `packages/commons`). For most packages it equals the folder name.
 
 Releases are maintainer-only. If you need a release, ask the maintainer.
 
@@ -53,7 +55,9 @@ Releases are maintainer-only. If you need a release, ask the maintainer.
 
 On push to `main`, each package is synced to:
 - In-monorepo branch: `{pkg}/main`
-- Standalone repo: `git@github.com:LacusSolutions/br-utils-php_{pkg}.git`
+- Standalone repo: `git@github.com:LacusSolutions/br-utils-php_{composer-name}.git`
+
+`<composer-name>` is derived from the package's `composer.json` `"name"` (without the `lacus/` prefix), so `packages/commons` syncs to `br-utils-php_br-utils-commons`.
 
 ## Local validation commands
 

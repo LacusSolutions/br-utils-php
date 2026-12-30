@@ -18,6 +18,7 @@
     "lint:ci": "@php run lint:ci",
     "lint:format": "@php run lint:format",
     "lint:check": "@php run lint:check",
+    "test:commons": "cd packages/commons && composer test",
     "test:cnpj-fmt": "cd packages/cnpj-fmt && composer test",
     "test:cnpj-gen": "cd packages/cnpj-gen && composer test",
     "test:cnpj-val": "cd packages/cnpj-val && composer test",
@@ -57,6 +58,7 @@
       "@test:cpf-utils"
     ],
     "test:all": [
+      "@test:commons",
       "@test:formatters",
       "@test:generators",
       "@test:validators",

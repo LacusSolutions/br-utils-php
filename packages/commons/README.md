@@ -1,17 +1,19 @@
-# Lacus Solutions' Utils
+# Lacus Solutions' BR Utils Commons
 
-[![Packagist Version](https://img.shields.io/packagist/v/lacus/utils)](https://packagist.org/packages/lacus/utils)
-[![Packagist Downloads](https://img.shields.io/packagist/dm/lacus/utils)](https://packagist.org/packages/lacus/utils)
-[![PHP Version](https://img.shields.io/packagist/php-v/lacus/utils)](https://www.php.net/)
+[![Packagist Version](https://img.shields.io/packagist/v/lacus/br-utils-commons)](https://packagist.org/packages/lacus/br-utils-commons)
+[![Packagist Downloads](https://img.shields.io/packagist/dm/lacus/br-utils-commons)](https://packagist.org/packages/lacus/br-utils-commons)
+[![PHP Version](https://img.shields.io/packagist/php-v/lacus/br-utils-commons)](https://www.php.net/)
 [![Test Status](https://img.shields.io/github/actions/workflow/status/LacusSolutions/br-utils-php/ci.yml?label=ci/cd)](https://github.com/LacusSolutions/br-utils-php/actions)
-[![Last Update Date](https://img.shields.io/github/last-commit/LacusSolutions/utils-php)](https://github.com/LacusSolutions/utils-php)
-[![Project License](https://img.shields.io/github/license/LacusSolutions/utils-php)](https://github.com/LacusSolutions/utils-php/blob/main/LICENSE)
+[![Last Update Date](https://img.shields.io/github/last-commit/LacusSolutions/br-utils-php)](https://github.com/LacusSolutions/br-utils-php)
+[![Project License](https://img.shields.io/github/license/LacusSolutions/br-utils-php)](https://github.com/LacusSolutions/br-utils-php/blob/main/LICENSE)
 
-A PHP reusable utilities library for Lacus Solutions' packages.
+A PHP shared foundation utilities library for Lacus Solutions' BR Utils packages.
 
-| ![PHP 8.1](https://img.shields.io/badge/PHP-8.1-777BB4?logo=php&logoColor=white) | ![PHP 8.2](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white) | ![PHP 8.3](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white) | ![PHP 8.4](https://img.shields.io/badge/PHP-8.4-777BB4?logo=php&logoColor=white) | ![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white) |
-|--- | --- | --- | --- | --- |
-| Passing ✔ | Passing ✔ | Passing ✔ | Passing ✔ | Passing ✔ |
+## PHP Support
+
+| ![PHP 8.2](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white) | ![PHP 8.3](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white) | ![PHP 8.4](https://img.shields.io/badge/PHP-8.4-777BB4?logo=php&logoColor=white) | ![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white) |
+|--- | --- | --- | --- |
+| Passing ✔ | Passing ✔ | Passing ✔ | Passing ✔ |
 
 ## Features
 
@@ -24,7 +26,7 @@ A PHP reusable utilities library for Lacus Solutions' packages.
 ## Installation
 
 ```bash
-composer require lacus/utils
+composer require lacus/br-utils-commons
 ```
 
 ## Quick Start
@@ -32,11 +34,11 @@ composer require lacus/utils
 ```php
 <?php
 
-use Lacus\Utils\HtmlUtils;
-use Lacus\Utils\SequenceGenerator;
-use Lacus\Utils\SequenceType;
-use Lacus\Utils\TypeDescriber;
-use Lacus\Utils\UrlUtils;
+use Lacus\BrUtils\Commons\HtmlUtils;
+use Lacus\BrUtils\Commons\SequenceGenerator;
+use Lacus\BrUtils\Commons\SequenceType;
+use Lacus\BrUtils\Commons\TypeDescriber;
+use Lacus\BrUtils\Commons\UrlUtils;
 
 TypeDescriber::describe(null);                    // 'null'
 TypeDescriber::describe('hello');                 // 'string'
@@ -55,7 +57,7 @@ UrlUtils::decodeUriComponent('a%20b');            // 'a b'
 
 ## API
 
-All classes live under the `Lacus\Utils` namespace.
+All classes live under the `Lacus\BrUtils\Commons` namespace.
 
 | Class | Method | Description |
 |-------|--------|-------------|
@@ -84,3 +86,7 @@ Same behaviour as JS `describeType`: `null`, `string`, `boolean`, `integer numbe
 
 - **encodeUriComponent(string $value): string** — Percent-encode a string for use as any URI component (path segment, query name/value, or fragment). E.g. `a/b` → `a%2Fb`, `a b` → `a%20b`.
 - **decodeUriComponent(string $value): string** — Decode a percent-encoded URI component (reverse of `encodeUriComponent`).
+
+## Changelog
+
+See [CHANGELOG](./CHANGELOG.md) for a list of changes and version history.

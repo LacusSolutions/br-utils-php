@@ -11,8 +11,8 @@ use Lacus\BrUtils\Cnpj\Exceptions\CnpjFormatterInputTypeError;
 use Lacus\BrUtils\Cnpj\Exceptions\CnpjFormatterOptionsForbiddenKeyCharacterException;
 use Lacus\BrUtils\Cnpj\Exceptions\CnpjFormatterOptionsHiddenRangeInvalidException;
 use Lacus\BrUtils\Cnpj\Exceptions\CnpjFormatterOptionsTypeError;
-use Lacus\Utils\HtmlUtils;
-use Lacus\Utils\UrlUtils;
+use Lacus\BrUtils\Commons\HtmlUtils;
+use Lacus\BrUtils\Commons\UrlUtils;
 
 /**
  * Formatter for CNPJ (Cadastro Nacional da Pessoa Jurídica) identifiers. It

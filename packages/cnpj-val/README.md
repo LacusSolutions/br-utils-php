@@ -134,7 +134,7 @@ Backed enum for the `type` option:
 Helper methods:
 
 - `CnpjValidationType::values(): list<string>`
-- `toSequenceType(): SequenceType` (from **`lacus/utils`**)
+- `toSequenceType(): SequenceType` (from **`lacus/br-utils-commons`**)
 
 String literals `'alphanumeric'` and `'numeric'` are also accepted wherever `type` is documented.
 

@@ -15,7 +15,7 @@ Utilitário em PHP para formatar CNPJ (Cadastro Nacional da Pessoa Jurídica) co
 - ✅ **Mascaramento**: Ocultação opcional de um intervalo de índices com string de substituição configurável (`hidden`, `hiddenKey`, `hiddenStart`, `hiddenEnd`)
 - ✅ **Saída HTML e URL**: `escape` opcional (entidades HTML) e `encode` opcional (codificação tipo componente de URI, semelhante ao `encodeURIComponent` do JavaScript)
 - ✅ **Erro de tamanho sem exceção**: Comprimento inválido após sanitização é tratado via `onFail` (o padrão retorna string vazia)
-- ✅ **Dependências mínimas**: Apenas [`lacus/utils`](https://packagist.org/packages/lacus/utils)
+- ✅ **Dependências mínimas**: Apenas [`lacus/br-utils-commons`](https://packagist.org/packages/lacus/br-utils-commons)
 - ✅ **Tratamento de erros**: Erros de tipo para uso incorreto da API; validação de opções com exceções específicas
 
 ## Instalação

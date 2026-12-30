@@ -19,7 +19,7 @@ Use the [dependency policy guide](../docs/dependencies.md) for version constrain
 ## Repository constraints
 
 - **Always ask the developer** before adding any new runtime or dev dependency to any package or the root. Do not assume approval is implied by any task description.
-- Follow the strict dependency direction: `utils → {cpf,cnpj}-dv → {cpf,cnpj}-{fmt,gen,val} → {cpf,cnpj}-utils → br-utils`. Reverse edges are forbidden.
+- Follow the strict dependency direction: `commons → {cpf,cnpj}-dv → {cpf,cnpj}-{fmt,gen,val} → {cpf,cnpj}-utils → br-utils`. Reverse edges are forbidden.
 - Do not add per-package build, lint, or analysis tooling to `"require-dev"` of multiple packages individually; shared dev tooling lives in the root `composer.json`.
 - Each package has its own `composer.json` and `vendor/`; internal dependencies must reference published Packagist versions, not path repositories.
 
