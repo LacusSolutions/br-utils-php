@@ -16,6 +16,11 @@ on:
         description: 'Maximum number of parallel jobs'
         required: false
         default: 4
+      use-local-packages:
+        type: boolean
+        description: 'Resolve internal dependencies from the local monorepo (for CI while a package is unpublished)'
+        required: false
+        default: false
       api-url:
         type: string
         description: 'BR Utils API URL'
@@ -54,6 +59,7 @@ jobs:
         working-directory: packages/${{ matrix.package }}
 
       - name: Register local monorepo packages
+        if: ${{ inputs.use-local-packages }}
         working-directory: packages/${{ matrix.package }}
         env:
           PACKAGE: ${{ matrix.package }}
