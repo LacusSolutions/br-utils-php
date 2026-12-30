@@ -52,7 +52,12 @@ final class DepsCommand extends Command
         $reverseDependencies = $this->buildReverseDependencies($dependencies);
 
         if ($package !== null) {
-            $focusedPackage = $this->normalizePackageFilter($package, $packages, $output);
+            $focusedPackage = $this->normalizePackageFilter(
+                $package,
+                $packages,
+                $manifests['composerToFolder'],
+                $output,
+            );
 
             if ($focusedPackage === null) {
                 return Command::FAILURE;
@@ -165,19 +170,20 @@ final class DepsCommand extends Command
 
     /**
      * @param array<string, array{name: string, require: array<string, string>, require-dev: array<string, string>}> $packages
+     * @param array<string, string> $composerToFolder
      */
-    private function normalizePackageFilter(string $package, array $packages, OutputInterface $output): ?string
-    {
+    private function normalizePackageFilter(
+        string $package,
+        array $packages,
+        array $composerToFolder,
+        OutputInterface $output,
+    ): ?string {
         if (isset($packages[$package])) {
             return $package;
         }
 
-        if (str_starts_with($package, 'lacus/')) {
-            $folder = substr($package, strlen('lacus/'));
-
-            if (isset($packages[$folder])) {
-                return $folder;
-            }
+        if (isset($composerToFolder[$package])) {
+            return $composerToFolder[$package];
         }
 
         $output->writeln("<error>Unknown package: {$package}</error>");
