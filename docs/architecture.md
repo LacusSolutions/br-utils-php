@@ -1,23 +1,10 @@
----
-id: package-arch
-title: Package implementation architecture
-scope: packages/*/src/**/*.php
-triggers:
-  - implementing or changing package source code
-  - adding a new class, exception, or option
-  - designing or reviewing src/ layout
-  - adding error handling (throwing vs onFail)
-  - changing or adding snake_case helper functions
-  - working on Exceptions/ or Enums/ subdirectories
----
+# Package architecture
 
-# package-arch
-
-Follow the repeatable implementation architecture when adding or changing source code in any `packages/*` package. All paths are relative to the repo root.
+The PHP packages under `packages/*` share an internal architecture covering package generations, archetypes, `src/` layouts, error handling, and dependency direction.
 
 ## Migration context
 
-The PHP monorepo currently has **two coexisting generations**. Target generation is **v2**; v1 CPF packages are being migrated. Understand which generation a package belongs to before making changes.
+The PHP monorepo currently has **two coexisting generations**. The target generation is **v2**; v1 CPF packages are being migrated. Understand which generation a package belongs to before making changes.
 
 | Generation | Applies to | Namespace | Test runner |
 |------------|------------|-----------|-------------|
@@ -139,8 +126,8 @@ Rationale: the helper provides a stateless call-once API; the class provides a s
 
 | Error category | Handling |
 |----------------|---------|
-| **Type errors** (wrong PHP type passed) | Always `throw` — extends `*TypeError` which extends `\TypeError` |
-| **Length / business-rule failures** (right type, wrong value) | Call `onFail` callback — extends `*Exception` which extends `\RuntimeException` |
+| **Type errors** (wrong PHP type passed) | Always `throw`; extends `*TypeError` which extends `\TypeError` |
+| **Length / business-rule failures** (right type, wrong value) | Call `onFail` callback; extends `*Exception` which extends `\RuntimeException` |
 
 The `onFail` callback signature is `Closure(mixed $value, *Exception $exception): string`. The default implementation returns an empty string. It must never throw by default.
 
@@ -215,24 +202,7 @@ Defaults live as `public const` class constants. The constructor validates optio
 utils → {cpf,cnpj}-dv → {cpf,cnpj}-{fmt,gen,val} → {cpf,cnpj}-utils → br-utils
 ```
 
-Upstream packages must not import downstream ones. `utils` is a leaf with no internal deps. To inspect the live graph from `composer.json` declarations, run `php run deps` — see [`context/dependencies.md`](dependencies.md#inspecting-internal-dependencies).
-
-## Checklist
-
-- [ ] `src/` layout matches the archetype (DV / Val / Fmt / Gen / Foundation / Aggregator)
-- [ ] v2 namespace used: `Lacus\BrUtils\{Cpf|Cnpj}\` (not legacy `Lacus\CpfFmt\` etc.)
-- [ ] `declare(strict_types=1);` at the top of every file
-- [ ] snake_case helper present for Val/Fmt/Gen; class is the primary entry point for DV
-- [ ] Type errors throw `*TypeError`; length/business-rule failures call `onFail`
-- [ ] `Exceptions/` defines abstract base + concrete subclasses
-- [ ] Options class uses `const` defaults; constructor validates and throws
-- [ ] `Enums/` added for Gen and Val packages only
-- [ ] PHPDoc on all exported symbols per [`context/phpdoc.md`](phpdoc.md)
-- [ ] Tests per [`context/unit-tests.md`](unit-tests.md)
-
-## Package-level overrides
-
-Before applying this harness, check whether the target package defines `packages/<pkg>/AGENTS.md` or `packages/<pkg>/context/`. If either exists and contradicts this file on the same topic, **follow the package-level instruction** (see [`context/README.md`](README.md#instruction-precedence)).
+Upstream packages must not import downstream ones. `utils` is a leaf with no internal deps. To inspect the live graph from `composer.json` declarations, run `php run deps` (see [dependencies](dependencies.md#inspecting-internal-dependencies)).
 
 ## Reference packages
 

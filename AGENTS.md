@@ -1,18 +1,18 @@
 # AGENTS.md
 
-This file is the **primary entry point** for AI agents working in the PHP subrepo. Read this file first. It provides baseline rules for every task and links to the specialized harnesses in [`context/`](context/) for task-specific instructions.
+This file is the **primary entry point** for AI agents working in the PHP subrepo. Read this file first. It provides baseline rules for every task and links to the specialized harnesses in [`.agents/`](.agents/) for task-specific instructions.
 
-**Reference standard:** `packages/utils` and `packages/cnpj-*` reflect the current v2 conventions. `packages/cpf-*` (except `cpf-dv`) still follow older v1 patterns (PHPUnit, legacy namespaces, `*Test.php` files) and are being migrated — match `cnpj-*` for new or updated packages.
+**Reference standard:** `packages/utils` and `packages/cnpj-*` reflect the current v2 conventions. `packages/cpf-*` (except `cpf-dv`) still follow older v1 patterns (PHPUnit, legacy namespaces, `*Test.php` files) and are being migrated. Match `cnpj-*` for new or updated packages.
 
 ## Instruction precedence
 
 When instructions conflict, **the more specific scope wins**:
 
-1. **`packages/<pkg>/context/`** — package-level harness (if present)
-2. **`packages/<pkg>/AGENTS.md`** — package-level agent rules (if present)
-3. **Repository root** — [`context/`](context/) harnesses, then this file
+1. **`packages/<pkg>/.agents/`**: package-level harness (if present)
+2. **`packages/<pkg>/AGENTS.md`**: package-level agent rules (if present)
+3. **Repository root**: [`.agents/`](.agents/) harnesses, then this file
 
-Apply every layer relevant to your task. Where a package-level `AGENTS.md` or `context/` entry contradicts or overrides root-level guidance, follow the package-level instruction.
+Apply every layer relevant to your task. Where a package-level `AGENTS.md` or `.agents/` entry contradicts or overrides root-level guidance, follow the package-level instruction.
 
 ---
 
@@ -20,7 +20,7 @@ Apply every layer relevant to your task. Where a package-level `AGENTS.md` or `c
 
 ### Runtime and package manager
 
-The project uses **PHP** (`^8.2`) and **Composer**. Each package has its own `composer.json` and `vendor/` directory — there is no hoisted monorepo install. Install dependencies per package:
+The project uses **PHP** (`^8.2`) and **Composer**. Each package has its own `composer.json` and `vendor/` directory, and there is no hoisted monorepo install. Install dependencies per package:
 
 ```bash
 composer install --working-dir=packages/<pkg>
@@ -30,11 +30,11 @@ Do not assume a root-level install covers package dependencies. Prefer Composer 
 
 ### Dependencies
 
-See [`context/dependencies.md`](context/dependencies.md) for the full policy (approval, Packagist versioning, internal dep direction, lockfile update).
+See the [dependency policy](docs/dependencies.md) for the full policy (approval, Packagist versioning, internal dep direction, lockfile update) and the [dependencies harness](.agents/dependencies.md) for agent-specific rules.
 
 ### Project structure
 
-The repository is a monorepo with 13 independent packages under `packages/*`. Source is shipped directly via PSR-4 autoload — there is no build step and no `dist/` directory.
+The repository is a monorepo with 13 independent packages under `packages/*`. Source is shipped directly via PSR-4 autoload, with no build step and no `dist/` directory.
 
 ```
 packages/
@@ -56,12 +56,12 @@ packages/
 
 Shared tooling lives at the PHP subrepo root:
 
-- `composer.json` — root dev tools, orchestration scripts
-- `.php-cs-fixer.config.php` — shared PSR-12 formatting rules
-- `.php-stan.config.neon` — shared PHPStan level-10 config
-- `.captainhook.config.json` — git hooks (pre-commit, commit-msg, pre-push)
-- `run` — Symfony Console CLI for monorepo dev commands (`php run <command> [args...]`)
-- `scripts/Application.php`, `scripts/Commands/`, `scripts/helpers.php` — dev CLI and shared orchestration
+- `composer.json`: root dev tools, orchestration scripts
+- `.php-cs-fixer.config.php`: shared PSR-12 formatting rules
+- `.php-stan.config.neon`: shared PHPStan level-10 config
+- `.captainhook.config.json`: git hooks (pre-commit, commit-msg, pre-push)
+- `run`: Symfony Console CLI for monorepo dev commands (`php run <command> [args...]`)
+- `scripts/Application.php`, `scripts/Commands/`, `scripts/helpers.php`: dev CLI and shared orchestration
 
 Prefer changing these only when necessary and in line with existing patterns. Do not add per-package php-cs-fixer or PHPStan config files.
 
@@ -93,7 +93,7 @@ composer run lint:ci
 composer run lint
 ```
 
-See [`context/lint-config.md`](context/lint-config.md) for the full setup, shared script invocation, and per-package script conventions.
+See the [linting guide](docs/linting.md) for the full setup, shared script invocation, and per-package script conventions, and the [lint-config harness](.agents/lint-config.md) for agent constraints.
 
 ### Commit and standards
 
@@ -101,7 +101,7 @@ See [`context/lint-config.md`](context/lint-config.md) for the full setup, share
 
 ### CI
 
-See [`context/ci-release.md`](context/ci-release.md) for the full pipeline (matrix PHP versions, reusable lint and test workflows, what agents must not run, local validation commands).
+See the [CI and release guide](docs/ci-release.md) for the full pipeline (matrix PHP versions, reusable lint and test workflows, local validation commands) and the [ci-release harness](.agents/ci-release.md) for what agents must not run.
 
 ---
 
@@ -115,7 +115,7 @@ See [`context/ci-release.md`](context/ci-release.md) for the full pipeline (matr
 
 ### Lint / static analysis (DRY)
 
-See [`context/lint-config.md`](context/lint-config.md) for shared config invocation patterns, PHPStan level, and the rule against adding per-package lint config files.
+See [`.agents/lint-config.md`](.agents/lint-config.md) for shared config invocation patterns, PHPStan level, and the rule against adding per-package lint config files.
 
 ### Dev tool configs
 
@@ -124,11 +124,11 @@ Avoid adding per-package configuration files for shared tools (e.g. no `.php-cs-
 ### Source layout
 
 - Source must live under `src/`.
-- There is no build output directory — PHP source is published as-is via PSR-4 autoload.
+- There is no build output directory; PHP source is published as-is via PSR-4 autoload.
 
 ### PHPDoc
 
-See [`context/phpdoc.md`](context/phpdoc.md) for conventions (class/method docs, `@throws`, `@param`, `@property-read`, constants, tone).
+See [`.agents/phpdoc.md`](.agents/phpdoc.md) for conventions (class/method docs, `@throws`, `@param`, `@property-read`, constants, tone).
 
 ### Commit scope
 
@@ -136,42 +136,25 @@ If a commit touches only one package directory (`packages/<pkg-name>/`), use the
 
 ### Changelog
 
-See [`context/changelogs.md`](context/changelogs.md) for the full workflow (when to add an entry, SemVer bump decision, format, section headings, conciseness rules). Agents **do** edit `packages/<pkg>/CHANGELOG.md` directly — changelogs are managed manually (not by Changesets).
+See the [changelog guide](docs/changelogs.md) for the full workflow (when to add an entry, SemVer bump decision, format, section headings, conciseness rules) and the [changelogs harness](.agents/changelogs.md) for agent constraints. Agents **do** edit `packages/<pkg>/CHANGELOG.md` directly; changelogs are managed manually (not by Changesets).
 
 ### API and docs
 
-Use [`context/public-api.md`](context/public-api.md) as the coordination checklist for any public API change (new class, method signature, option, or namespace). It links to the specialized harnesses for source, PHPDoc, tests, README, and changelog. All README rules are in [`context/readme-docs.md`](context/readme-docs.md).
+Use [`.agents/public-api.md`](.agents/public-api.md) as the coordination checklist for any public API change (new class, method signature, option, or namespace). It links to the specialized harnesses for source, PHPDoc, tests, README, and changelog. All README rules are in the [README authoring guide](docs/readme-authoring.md) and the [readme-docs harness](.agents/readme-docs.md).
 
 ### CHANGELOG.md
 
-Edit `packages/<pkg>/CHANGELOG.md` following the rules in [`context/changelogs.md`](context/changelogs.md). Do **not** run `php run release` or `composer run release` — that creates GitHub Releases and is the developer's responsibility.
+Edit `packages/<pkg>/CHANGELOG.md` following the rules in [`.agents/changelogs.md`](.agents/changelogs.md). Do **not** run `php run release` or `composer run release`; that creates GitHub Releases and is the developer's responsibility.
 
 ---
 
 ## Agent harnesses
 
-Task-specific instructions live in [`context/`](context/). The harness catalog — IDs, files, and triggers — is [`context/README.md`](context/README.md). Read and follow the matching harness file **in full** before starting the task.
+Task-specific instructions live in [`.agents/`](.agents/). The harness catalog (IDs, files, and triggers) is [`.agents/README.md`](.agents/README.md). Read and follow the matching harness file **in full** before starting the task.
 
-A package may define its own `packages/<pkg>/context/` or `packages/<pkg>/AGENTS.md`; those override conflicting root harness or README rules for that package (see [Instruction precedence](#instruction-precedence) above).
+A package may define its own `packages/<pkg>/.agents/` or `packages/<pkg>/AGENTS.md`; those override conflicting root harness or README rules for that package (see [Instruction precedence](#instruction-precedence) above).
 
-### Skill ↔ harness mapping
-
-Cursor agents may load these workspace skills as a shortcut; each skill is a thin pointer to the canonical harness:
-
-| Cursor skill | Harness file | When triggered |
-|--------------|-------------|----------------|
-| `readme-php` | [`context/readme-docs.md`](context/readme-docs.md) | Writing or reviewing `README.md` / `README.pt.md` |
-| `unit-tests-php` | [`context/unit-tests.md`](context/unit-tests.md) | Writing, reviewing, or running tests |
-| `changelogs-php` | [`context/changelogs.md`](context/changelogs.md) | Editing `CHANGELOG.md`; choosing a SemVer bump |
-| `package-arch-php` | [`context/package-arch.md`](context/package-arch.md) | Adding or changing `src/` code |
-| `public-api-php` | [`context/public-api.md`](context/public-api.md) | Any public API change |
-| `new-package-php` | [`context/new-package.md`](context/new-package.md) | Scaffolding a new package |
-| `lint-config-php` | [`context/lint-config.md`](context/lint-config.md) | Editing lint/static-analysis config |
-| `phpdoc-php` | [`context/phpdoc.md`](context/phpdoc.md) | Adding or reviewing PHPDoc |
-| `domain-parity-php` | [`context/domain-parity.md`](context/domain-parity.md) | CPF ↔ CNPJ parity check |
-| `aggregator-package-php` | [`context/aggregator-package.md`](context/aggregator-package.md) | Working on `cpf-utils`, `cnpj-utils`, or `br-utils` |
-| `ci-release-php` | [`context/ci-release.md`](context/ci-release.md) | Editing CI workflows; local validation |
-| `dependencies-php` | [`context/dependencies.md`](context/dependencies.md) | Adding or changing Composer dependencies |
+Human-facing contributor documentation lives under [`docs/`](docs/): architecture, linting, dependencies, CI/release, changelogs, README authoring, and domain parity.
 
 ---
 
@@ -179,13 +162,13 @@ Cursor agents may load these workspace skills as a shortcut; each skill is a thi
 
 | Purpose | Path |
 |---------|------|
-| Agent harnesses (catalog) | `context/` |
+| Agent harnesses (catalog) | `.agents/` |
 | Shared CS fixer config | `.php-cs-fixer.config.php` |
 | Shared PHPStan config | `.php-stan.config.neon` |
 | CLI entry | `run` (`php run deps`, `php run lint:ci`, etc.) |
 | Dev CLI application | `scripts/Application.php` + `scripts/Commands/` |
 | Shared helpers | `scripts/helpers.php` |
-| Internal dependency graph | `php run deps` (see [`context/dependencies.md`](context/dependencies.md)) |
+| Internal dependency graph | `php run deps` (see [`.agents/dependencies.md`](.agents/dependencies.md)) |
 | Release command | `php run release` (`scripts/Commands/ReleaseCommand.php`) |
 | Git hooks | `.captainhook.config.json` |
 | CI / release workflows | `.github/workflows/` |

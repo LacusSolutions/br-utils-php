@@ -14,8 +14,8 @@ Step-by-step checklist for adding a new package to the br-utils-php monorepo. Ad
 
 ## Prerequisites
 
-- **Developer approval is required** before adding any new package or dependency. Stop and confirm before starting. See [`context/dependencies.md`](dependencies.md).
-- Identify the archetype (DV / Val / Fmt / Gen / Foundation / Aggregator) — this determines the `src/` layout. See [`context/package-arch.md`](package-arch.md).
+- **Developer approval is required** before adding any new package or dependency. Stop and confirm before starting. See [`.agents/dependencies.md`](dependencies.md).
+- Identify the archetype (DV / Val / Fmt / Gen / Foundation / Aggregator); this determines the `src/` layout. See [`.agents/package-arch.md`](package-arch.md).
 - Identify the canonical sibling package to clone from (table below).
 - All new packages must use the **v2** pattern (Pest, `Lacus\BrUtils\{Cpf|Cnpj}\` namespace, full Exceptions/). Do not scaffold new packages in the v1 style.
 
@@ -31,7 +31,7 @@ Step-by-step checklist for adding a new package to the br-utils-php monorepo. Ad
 | `br-*` (multi-domain aggregator) | `br-utils` |
 | Foundation utility | `utils` |
 
-## Step 1 — Create the package directory
+## Step 1: Create the package directory
 
 ```bash
 mkdir -p packages/<pkg>/src packages/<pkg>/tests/specs
@@ -56,7 +56,7 @@ packages/<pkg>/
   .pest.config.xml
 ```
 
-## Step 2 — `composer.json`
+## Step 2: `composer.json`
 
 Copy from the sibling package of the same archetype and update all package-specific fields:
 
@@ -116,7 +116,7 @@ Copy from the sibling package of the same archetype and update all package-speci
 }
 ```
 
-## Step 3 — `.pest.config.xml`
+## Step 3: `.pest.config.xml`
 
 Copy from `packages/cnpj-fmt/.pest.config.xml` and update the testsuite name and source paths:
 
@@ -156,26 +156,26 @@ Copy from `packages/cnpj-fmt/.pest.config.xml` and update the testsuite name and
 </phpunit>
 ```
 
-## Step 4 — Implement `src/`
+## Step 4: Implement `src/`
 
-Follow [`context/package-arch.md`](package-arch.md):
+Follow [`.agents/package-arch.md`](package-arch.md):
 
 - Choose the layout for the archetype (DV / Val / Fmt / Gen / Foundation / Aggregator).
 - Implement the main class with v2 namespace `Lacus\BrUtils\{Cpf|Cnpj}\`.
 - Write `Exceptions/` with abstract base classes + concrete subclasses.
 - Write the snake_case helper function file for Val/Fmt/Gen.
 - Write `Enums/` for Gen and Val packages.
-- Add PHPDoc per [`context/phpdoc.md`](phpdoc.md).
+- Add PHPDoc per [`.agents/phpdoc.md`](phpdoc.md).
 
-## Step 5 — Add `tests/`
+## Step 5: Add `tests/`
 
-Follow [`context/unit-tests.md`](unit-tests.md):
+Follow [`.agents/unit-tests.md`](unit-tests.md):
 
-- `tests/specs/{ClassName}.spec.php` — behavior tests (happy path, edge cases, error cases)
-- `tests/specs/{ClassName}Options.spec.php` — options class defaults and validation
-- `tests/specs/Exceptions.spec.php` — error class inheritance and message
+- `tests/specs/{ClassName}.spec.php`: behavior tests (happy path, edge cases, error cases)
+- `tests/specs/{ClassName}Options.spec.php`: options class defaults and validation
+- `tests/specs/Exceptions.spec.php`: error class inheritance and message
 
-## Step 6 — Wire root scripts
+## Step 6: Wire root scripts
 
 Add the package's test script to root `composer.json` following the existing naming pattern:
 
@@ -189,7 +189,7 @@ Add the package's test script to root `composer.json` following the existing nam
 
 If adding to a domain group (`test:cnpj`, `test:cpf`), add it inside the existing array. If adding a new domain group, add the group script too.
 
-## Step 7 — Install dependencies
+## Step 7: Install dependencies
 
 ```bash
 composer install --working-dir=packages/<pkg>
@@ -197,9 +197,9 @@ composer install --working-dir=packages/<pkg>
 
 This installs `vendor/` for the new package and generates `packages/<pkg>/composer.lock`.
 
-## Step 8 — README and CHANGELOG
+## Step 8: README and CHANGELOG
 
-- Write `README.md` and `README.pt.md` per [`context/readme-docs.md`](readme-docs.md).
+- Write `README.md` and `README.pt.md` per [`.agents/readme-docs.md`](readme-docs.md).
 - Create `CHANGELOG.md` with a `## 1.0.0` section for the initial release.
 
 ## Final checklist
@@ -212,7 +212,7 @@ This installs `vendor/` for the new package and generates `packages/<pkg>/compos
 - [ ] `tests/specs/` implemented per `unit-tests.md`
 - [ ] Root `composer.json` `test:<pkg>` script added
 - [ ] `composer install --working-dir=packages/<pkg>` runs successfully
-- [ ] Internal `"require"` edges respect dependency direction — verify with `php run deps <pkg>` (see [`context/dependencies.md`](dependencies.md#inspecting-internal-dependencies))
+- [ ] Internal `"require"` edges respect dependency direction; verify with `php run deps <pkg>` (see [`docs/dependencies.md`](../docs/dependencies.md#inspecting-internal-dependencies))
 - [ ] `composer run lint:ci` passes from the package directory
 - [ ] `composer run test` passes from the package directory
 - [ ] `README.md` and `README.pt.md` written
@@ -220,4 +220,4 @@ This installs `vendor/` for the new package and generates `packages/<pkg>/compos
 
 ## Package-level overrides
 
-Before applying this harness, check whether a package-level `AGENTS.md` or `context/` directory was created for this package. If so, follow it over this file for any conflicting instructions (see [`context/README.md`](README.md#instruction-precedence)).
+Before applying this harness, check whether a package-level `packages/<pkg>/AGENTS.md` or `packages/<pkg>/.agents/` directory was created for this package. If so, follow it over this file for any conflicting instructions (see [`.agents/README.md`](README.md#instruction-precedence)).

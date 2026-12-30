@@ -56,19 +56,19 @@ Tests are linted with the package's sources: `composer run lint:ci`. Follow exis
 
 ### Changelog
 
-Test-only changes are dev-only — do not add a changelog entry for test edits, coverage tooling, or test refactors with no user-facing change.
+Test-only changes are dev-only. Do not add a changelog entry for test edits, coverage tooling, or test refactors with no user-facing change.
 
 ### Package-level overrides
 
-Before applying this harness, check whether the target package defines `packages/<pkg>/AGENTS.md` or `packages/<pkg>/context/`. If either exists and contradicts this file, **follow the package-level instruction** (see [`context/README.md`](README.md#instruction-precedence)).
+Before applying this harness, check whether the target package defines `packages/<pkg>/AGENTS.md` or `packages/<pkg>/.agents/`. If either exists and contradicts this file, **follow the package-level instruction** (see [`.agents/README.md`](README.md#instruction-precedence)).
 
 ---
 
 ## Before writing tests
 
-1. Check for `packages/<pkg>/AGENTS.md` and `packages/<pkg>/context/`; apply overrides when present.
+1. Check for `packages/<pkg>/AGENTS.md` and `packages/<pkg>/.agents/`; apply overrides when present.
 2. Read the source file(s) under test and list public behaviors, options, and error paths.
-3. Skim existing specs in `packages/<pkg>/tests/` — match structure, naming, and assertion style.
+3. Skim existing specs in `packages/<pkg>/tests/` and match structure, naming, and assertion style.
 4. Identify the **package archetype** (see below); only create or extend the test files that archetype uses.
 
 ---
@@ -88,10 +88,10 @@ Before applying this harness, check whether the target package defines `packages
 
 | File pattern | Tests |
 |--------------|-------|
-| `{ClassName}.spec.php` | Primary class — constructor, methods, edge cases, `onFail` |
-| `{ClassName}Options.spec.php` | Options class — defaults, validation, invalid inputs |
-| `Exceptions.spec.php` | Exception classes — inheritance, message, properties |
-| `{function-name}.spec.php` | snake_case helper — delegates to class; input/output contract |
+| `{ClassName}.spec.php` | Primary class: constructor, methods, edge cases, `onFail` |
+| `{ClassName}Options.spec.php` | Options class: defaults, validation, invalid inputs |
+| `Exceptions.spec.php` | Exception classes: inheritance, message, properties |
+| `{function-name}.spec.php` | snake_case helper: delegates to class; input/output contract |
 
 ---
 
@@ -134,17 +134,17 @@ describe('CnpjFormatter', function () {
 
 ### Rules
 
-- **`describe`** — component or context (class name, method name in backticks, or `when <condition>`).
-- **`it`** — one behavior per example; present-tense phrasing (`returns …`, `throws …`, `calls onFail …`).
-- **Nesting** — group by method, input type, or option.
-- **Arrange–act–assert** — keep each `it` focused.
-- **`beforeEach`** — per-example shared setup; `beforeAll` only for expensive shared setup.
+- **`describe`**: component or context (class name, method name in backticks, or `when <condition>`).
+- **`it`**: one behavior per example; present-tense phrasing (`returns …`, `throws …`, `calls onFail …`).
+- **Nesting**: group by method, input type, or option.
+- **Arrange-act-assert**: keep each `it` focused.
+- **`beforeEach`**: per-example shared setup; `beforeAll` only for expensive shared setup.
 
 ### Error and exception testing (v2)
 
 Two patterns:
 
-1. **Thrown type errors** — assert the exception class and property:
+1. **Thrown type errors**: assert the exception class and property:
 
 ```php
 it('throws CnpjFormatterInputTypeError when input is not a string', function () {
@@ -153,7 +153,7 @@ it('throws CnpjFormatterInputTypeError when input is not a string', function () 
 });
 ```
 
-2. **`onFail` callback** — pass a spy closure in the options and assert it is called with the correct exception:
+2. **`onFail` callback**: pass a spy closure in the options and assert it is called with the correct exception:
 
 ```php
 it('calls onFail when length is invalid', function () {
@@ -171,7 +171,7 @@ it('calls onFail when length is invalid', function () {
 
 ### PHPUnit style (v1 legacy)
 
-For packages still on PHPUnit, follow existing test files in `packages/cpf-fmt/tests/` — method naming `testShould*`, `TestCase` extension, shared trait patterns. Do not introduce Pest matchers in PHPUnit files.
+For packages still on PHPUnit, follow existing test files in `packages/cpf-fmt/tests/`: method naming `testShould*`, `TestCase` extension, shared trait patterns. Do not introduce Pest matchers in PHPUnit files.
 
 ### Isolated-process tests
 

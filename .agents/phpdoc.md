@@ -15,7 +15,7 @@ Write and maintain PHPDoc for all exported and internal API symbols across br-ut
 
 ## Repository constraints
 
-- **All public symbols get PHPDoc** — exported classes, methods, functions, constants, exception classes, and enum cases.
+- **All public symbols get PHPDoc**: exported classes, methods, functions, constants, exception classes, and enum cases.
 - Do **not** use PHPDoc to narrate implementation steps or restate what the code obviously does. Document intent, constraints, and behavior the code cannot express alone.
 - Tone: concise and user-facing, as if writing Packagist package documentation.
 - Follow the v2 reference implementations: `packages/cnpj-fmt/src/CnpjFormatter.php`, `packages/cnpj-fmt/src/CnpjFormatterOptions.php`, `packages/cnpj-dv/src/CnpjCheckDigits.php`.
@@ -24,7 +24,7 @@ Write and maintain PHPDoc for all exported and internal API symbols across br-ut
 
 1. Read the symbol's source and any related `*Options.php` and `Exceptions/` files.
 2. Identify: what does it do, what can go wrong (exceptions thrown or `onFail` called), what options control behavior.
-3. Skim PHPDoc in sibling classes in the same package — match style and verbosity.
+3. Skim PHPDoc in sibling classes in the same package and match style and verbosity.
 
 ## Class documentation
 
@@ -166,7 +166,7 @@ function cnpj_fmt(string|array $cnpjInput, ...): string {}
 
 - Do not add `@param` for every parameter when the name and type declaration are already self-explanatory.
 - Do not add `@return` for trivial getters or methods whose return type declaration is clear.
-- Do not repeat the type declaration in words ("string — the formatted CNPJ").
+- Do not repeat the type declaration in words ("string: the formatted CNPJ").
 - Do not add `@see` links unless the reference genuinely helps navigation.
 - Do not narrate what the code obviously does.
 
@@ -183,7 +183,7 @@ function cnpj_fmt(string|array $cnpjInput, ...): string {}
 
 ## Package-level overrides
 
-Before applying this harness, check whether the target package defines `packages/<pkg>/AGENTS.md` or `packages/<pkg>/context/`. If either exists and contradicts this file on the same topic, **follow the package-level instruction** (see [`context/README.md`](README.md#instruction-precedence)).
+Before applying this harness, check whether the target package defines `packages/<pkg>/AGENTS.md` or `packages/<pkg>/.agents/`. If either exists and contradicts this file on the same topic, **follow the package-level instruction** (see [`.agents/README.md`](README.md#instruction-precedence)).
 
 ## Reference
 

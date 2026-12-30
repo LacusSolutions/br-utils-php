@@ -1,50 +1,31 @@
----
-id: readme-docs
-title: Package README authoring
-scope: packages/*/README.md, packages/*/README.pt.md
-triggers:
-  - creating or updating a package README
-  - rewriting or reviewing README.md or README.pt.md
-  - editing the root PHP repository README
-  - npm or package documentation
-  - translating README to Portuguese (README.pt.md)
----
+# Package README authoring
 
-# readme-php
+Package READMEs under `packages/<pkg>/` follow a fixed structure and a Portuguese translation.
 
-Author and maintain `README.md` files under `packages/<pkg>/` following the established br-utils-php conventions.
+## Root README
 
-## Repository constraints
+The root `README.md` at `php/README.md` documents `lacus/br-utils`. Edit it directly; unlike the JS project, there is no lint-staged sync between the root and a package subdirectory.
 
-### Root README
+## Portuguese parity
 
-The root `README.md` at `php/README.md` documents `lacus/br-utils`. Edit it directly — unlike the JS project there is no lint-staged sync between the root and a package subdirectory.
-
-### Portuguese parity
-
-English `README.md` is the source of truth for structure and content. Any change to a package's `README.md` must be reflected in that package's `README.pt.md` (faithful translation), **except** the English-only elements listed below. V2 packages have both; v1 CPF packages currently have English only — add `README.pt.md` during v2 migration.
+English `README.md` is the source of truth for structure and content. Any change to a package's `README.md` must be reflected in that package's `README.pt.md` (faithful translation), **except** the English-only elements listed below. V2 packages have both; v1 CPF packages currently have English only; add `README.pt.md` during v2 migration.
 
 **Omit from `README.pt.md` (English `README.md` only):**
 
 - The **badges row** (Packagist / CI / license shields). Keep the cover image (or H1) and optional callouts.
 - The **`## PHP Support`** section (and its Portuguese heading `## Suporte a PHP`). Do not translate or recreate the PHP version badge table in Portuguese docs.
 
-### Changelog links
+## Changelog links
 
 Package `CHANGELOG.md` files are edited manually. READMEs link to the changelog in the footer only. Do not recap changelog content in the README.
 
-### Package-level overrides
-
-Before applying this harness, check whether the target package defines `packages/<pkg>/AGENTS.md` or `packages/<pkg>/context/`. If either exists and contradicts this file on the same topic, **follow the package-level instruction** (see [`context/README.md`](README.md#instruction-precedence)).
-
 ## Before writing
 
-1. Check for `packages/<pkg>/AGENTS.md` and `packages/<pkg>/context/`; apply package-level overrides when present.
-2. Read `packages/<pkg>/composer.json` for the Packagist name and description.
-3. Read `src/` to list public classes, functions, constants, and namespaces accurately.
-4. Skim tests in `tests/` for realistic examples.
-5. Identify the **package archetype** (below) — section depth depends on it.
-6. Check sibling packages for the same domain (e.g. `cnpj-fmt` when documenting `cpf-utils`).
+1. Read `packages/<pkg>/composer.json` for the Packagist name and description.
+2. Read `src/` to list public classes, functions, constants, and namespaces accurately.
+3. Skim tests in `tests/` for realistic examples.
+4. Identify the **package archetype** (below); section depth depends on it.
+5. Check sibling packages for the same domain (e.g. `cnpj-fmt` when documenting `cpf-utils`).
 
 ## Package archetypes
 
@@ -57,8 +38,8 @@ Before applying this harness, check whether the target package defines `packages
 
 Special sections (only when relevant):
 
-- **`## Calculation algorithm`** — DV packages (`cpf-dv`, `cnpj-dv`).
-- **Announcement blockquote** — major features (e.g. alphanumeric CNPJ).
+- **`## Calculation algorithm`**: DV packages (`cpf-dv`, `cnpj-dv`).
+- **Announcement blockquote**: major features (e.g. alphanumeric CNPJ).
 
 ---
 
@@ -98,7 +79,7 @@ Made with ❤️ by Lacus Solutions
 
 Use the package folder slug (e.g. `cnpj-fmt`, `br-utils`). Foundation packages use an H1 instead.
 
-### Badges (always six, in this order) — English only
+### Badges (always six, in this order), English only
 
 > Include only in `README.md`. Never add these shields to `README.pt.md`.
 
@@ -135,7 +116,7 @@ Pattern:
 
 ---
 
-## PHP Support — English only
+## PHP Support (English only)
 
 > Include only in `README.md`. Omit from `README.pt.md` (do not add `## Suporte a PHP`).
 
@@ -163,11 +144,11 @@ Bulleted list:
 
 Standard features to include when applicable:
 
-- **Flexible input** / **Format agnostic** — accepted types and normalization behavior
-- **Alphanumeric CNPJ** — full support (CNPJ packages only)
-- **Masking** — hidden range, configurable replacement
-- **Error handling** — summarize throw vs `onFail` behavior
-- **Minimal dependencies** — name internal `lacus/*` deps explicitly
+- **Flexible input** / **Format agnostic**: accepted types and normalization behavior
+- **Alphanumeric CNPJ**: full support (CNPJ packages only)
+- **Masking**: hidden range, configurable replacement
+- **Error handling**: summarize throw vs `onFail` behavior
+- **Minimal dependencies**: name internal `lacus/*` deps explicitly
 - Aggregator-only: **Unified API**, **Reusable instance**
 
 ---
@@ -260,7 +241,7 @@ Document accepted types clearly (string vs `list<string>`, normalization).
 
 Document the two-tier error model:
 
-- Type errors → `{Domain}{Role}TypeError` (extends PHP `TypeError`) — always thrown
+- Type errors → `{Domain}{Role}TypeError` (extends PHP `TypeError`), always thrown
 - Length/validation failures → `onFail` callback; `{Domain}{Role}Exception` hierarchy (extends `RuntimeException`)
 
 Include a `try/catch` example when ≥2 exception types exist.
@@ -333,30 +314,7 @@ Made with ❤️ by [Lacus Solutions](https://github.com/LacusSolutions)
 | Formatting | Backticks for identifiers, options, types; **`bold`** for class/method names in prose |
 | Code comments | `// 'formatted result'` for output; use realistic domain values |
 | Links | GitHub tree paths for repo docs; Packagist.org for package links |
-| Accuracy | Document actual exports and defaults from source — never invent APIs |
-
----
-
-## Workflow checklist
-
-When creating or updating a README:
-
-```
-- [ ] Archetype identified (foundation / single-purpose / aggregator)
-- [ ] Packagist name matches composer.json "name"
-- [ ] All public exports documented under ## API
-- [ ] PHP Support table versions match composer.json "require" php version
-- [ ] Installation shows composer require
-- [ ] Import section shows all needed use statements
-- [ ] Options table defaults match source code constants
-- [ ] Error behavior (throw vs onFail) is explicit
-- [ ] Sub-package README links present (aggregators)
-- [ ] CHANGELOG footer links to packages/<pkg>/CHANGELOG.md
-- [ ] README.pt.md link present (v2 packages)
-- [ ] README.pt.md updated when README.md changes
-- [ ] README.pt.md omits badges row and ## Suporte a PHP
-- [ ] Footer boilerplate unchanged
-```
+| Accuracy | Document actual exports and defaults from source; never invent APIs |
 
 ---
 

@@ -37,8 +37,8 @@ Before contributing, please:
 ### Prerequisites
 
 - **PHP** 8.2 or higher
-- **Composer** 2.x — package management
-- **Git** — version control
+- **Composer** 2.x for package management
+- **Git** for version control
 
 All commands below assume your shell is in the root directory (the monorepo directory that contains `run`, `composer.json`, and `packages/`).
 
@@ -107,7 +107,7 @@ composer run test:cnpj-fmt        # Single package (and similar test:<pkg> alias
 composer run commit               # Prepare a conventional commit message
 ```
 
-`composer run release` exists for maintainers only — do not run it when contributing.
+`composer run release` exists for maintainers only; do not run it when contributing.
 
 #### From a package directory (`packages/<pkg>/`)
 
@@ -149,11 +149,10 @@ Configured in [`.captainhook.config.json`](.captainhook.config.json):
 ├── .php-cs-fixer.config.php   # Shared php-cs-fixer rules (PSR-12)
 ├── .captainhook.config.json   # Git hooks
 ├── composer.json              # Root dev tooling and orchestration scripts
-├── AGENTS.md                  # Agent/contributor baseline rules
-└── context/                   # Task-specific contributor harnesses
+└── docs/                      # Contributor guides (architecture, linting, dependencies, CI/release, changelogs)
 ```
 
-Each package under `packages/<pkg>/` has its own `composer.json`, `vendor/`, `src/`, and `tests/` (or `tests/specs/` for Pest packages). Lint and static analysis use the **root** configs — packages do not ship their own php-cs-fixer or PHPStan config files.
+Each package under `packages/<pkg>/` has its own `composer.json`, `vendor/`, `src/`, and `tests/` (or `tests/specs/` for Pest packages). Lint and static analysis use the **root** configs; packages do not ship their own php-cs-fixer or PHPStan config files.
 
 ## Contributing Guidelines
 
@@ -371,7 +370,7 @@ Brief description of changes
 
 ### Review Process
 
-1. **Automated Checks**: CI runs `lint:ci` and `test` per package across PHP 8.2–8.5
+1. **Automated Checks**: CI runs `lint:ci` and `test` per package across PHP 8.2-8.5
 2. **Code Review**: Maintainers will review your code
 3. **Feedback**: Address any requested changes
 4. **Approval**: Once approved, your PR will be merged
@@ -453,7 +452,7 @@ Add any other context or screenshots about the feature request.
 
 - **GitHub Issues**: For bugs and feature requests
 - **GitHub Discussions**: For questions and general discussion
-- **Documentation**: Package `README.md` files, [`AGENTS.md`](AGENTS.md), and harnesses under [`context/`](context/)
+- **Documentation**: Package `README.md` files and contributor guides under [`docs/`](docs/)
 
 ## Recognition
 

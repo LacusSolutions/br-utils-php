@@ -1,46 +1,33 @@
----
-id: lint-config
-title: Lint and static analysis configuration
-scope: .php-cs-fixer.config.php, .php-stan.config.neon, run, scripts/Application.php, scripts/Commands/, scripts/helpers.php, packages/*/composer.json
-triggers:
-  - changing the shared php-cs-fixer configuration
-  - changing the shared PHPStan configuration
-  - modifying dev CLI commands or shared helpers
-  - adding or changing `run` command aliases
-  - understanding how lint runs per-package vs root
-  - adding or changing package lint scripts
----
+# Linting and static analysis
 
-# lint-config
+The `br-utils-php` monorepo shares one lint and static analysis setup across php-cs-fixer, PHPStan, the `run` dev CLI, per-package scripts, and git hooks.
 
-Manage the lint and static analysis setup for br-utils-php packages. All paths are relative to the repo root.
+PHP packages have **no build step** and no `dist/` output. The equivalent of "building" is linting and type-checking.
 
-> PHP packages have **no build step** — there is no `dist/` output. This harness replaces the JS `build-config` harness. The equivalent of "building" is linting and type-checking.
-
-## Repository constraints
+## Design rules
 
 - **Do not duplicate lint config in packages.** Shared logic lives in root config files and `scripts/`; packages only invoke them by passing their own name as an argument.
-- **Do not add per-package php-cs-fixer or PHPStan config files** unless a package genuinely cannot share the root config (document the reason if you must diverge).
-- Lint and CI config changes are **dev-only** — they do not require a CHANGELOG entry.
+- Do not add per-package php-cs-fixer or PHPStan config files unless a package genuinely cannot share the root config (document the reason if it must diverge).
+- Lint and CI config changes are dev-only and do not require a CHANGELOG entry.
 
 ## Shared lint setup
 
 ### `php-cs-fixer` (code style)
 
-Config: [`.php-cs-fixer.config.php`](.php-cs-fixer.config.php)
+Config: [`.php-cs-fixer.config.php`](../.php-cs-fixer.config.php)
 
 Key rules:
-- `@PSR12` — enforces the PSR-12 coding standard
-- `array_syntax` → `short` — use `[]` not `array()`
-- `trailing_comma_in_multiline` — trailing commas in arrays and function calls
-- `ordered_imports` — alphabetically sorted `use` statements
-- `blank_line_before_statement` — blank line before control structures
+- `@PSR12`: enforces the PSR-12 coding standard
+- `array_syntax` → `short`: use `[]` not `array()`
+- `trailing_comma_in_multiline`: trailing commas in arrays and function calls
+- `ordered_imports`: alphabetically sorted `use` statements
+- `blank_line_before_statement`: blank line before control structures
 
 The config dynamically discovers `src/`, `tests/`, and `scripts/` directories in the working directory, so it works from both root and any package directory.
 
 ### PHPStan (static analysis)
 
-Config: [`.php-stan.config.neon`](.php-stan.config.neon)
+Config: [`.php-stan.config.neon`](../.php-stan.config.neon)
 
 Key settings:
 - Level: **10** (maximum strictness)
@@ -48,7 +35,7 @@ Key settings:
 
 ### Dev CLI (`run`)
 
-Monorepo dev commands are implemented with **Symfony Console**. The entry point is [`run`](run); it boots [`scripts/Application.php`](scripts/Application.php), which registers command classes under [`scripts/Commands/`](scripts/Commands/). Shared utilities (path resolution, process spawning, git helpers) live in [`scripts/helpers.php`](scripts/helpers.php).
+Monorepo dev commands are implemented with **Symfony Console**. The entry point is [`run`](../run); it boots [`scripts/Application.php`](../scripts/Application.php), which registers command classes under [`scripts/Commands/`](../scripts/Commands/). Shared utilities (path resolution, process spawning, git helpers) live in [`scripts/helpers.php`](../scripts/helpers.php).
 
 | Command | Class | Purpose |
 |---------|-------|---------|
@@ -56,7 +43,7 @@ Monorepo dev commands are implemented with **Symfony Console**. The entry point 
 | `lint:check` | `LintCheckCommand` | Runs PHPStan on monorepo paths |
 | `lint` | `LintCommand` | Runs `lint:format` then `lint:check` |
 | `lint:ci` | `LintCiCommand` | Dry-run format + static analysis (CI equivalent) |
-| `lint:staged` | `LintStagedCommand` | CaptainHook pre-commit — lint only git-staged files |
+| `lint:staged` | `LintStagedCommand` | CaptainHook pre-commit; lint only git-staged files |
 | `lint:staged:test` | `LintStagedTestCommand` | Exercise `lint:staged` against the current git index |
 | `phpstan:staged` | `PhpStanStagedCommand` | Run PHPStan only on git-staged PHP files |
 | `deps` | `DepsCommand` | Internal `lacus/*` dependency graph |
@@ -84,8 +71,8 @@ Every package must define these four scripts:
 }
 ```
 
-- `lint` — applies style fixes and runs static analysis
-- `lint:ci` — dry-run (checks without mutating); used in CI and pre-push hook
+- `lint`: applies style fixes and runs static analysis
+- `lint:ci`: dry-run (checks without mutating); used in CI and pre-push hook
 
 Do not add extra lint scripts or change the invocation pattern without updating the shared commands.
 
@@ -117,35 +104,24 @@ composer run lint:check     # PHPStan
 
 ## Git hooks (CaptainHook)
 
-The pre-commit hook runs `php run lint:staged` to lint only the staged files. The pre-push hook runs `composer run lint:ci` from the subrepo root (equivalent to `php run lint:ci`). Config: [`.captainhook.config.json`](.captainhook.config.json).
+The pre-commit hook runs `php run lint:staged` to lint only the staged files. The pre-push hook runs `composer run lint:ci` from the subrepo root (equivalent to `php run lint:ci`). Config: [`.captainhook.config.json`](../.captainhook.config.json).
 
 ## Adding a new dev command
 
 When adding a new root orchestration command that should be user-facing:
 
-1. Create a command class in [`scripts/Commands/`](scripts/Commands/) extending `Symfony\Component\Console\Command\Command`.
-2. Register it in [`scripts/Application.php`](scripts/Application.php).
+1. Create a command class in [`scripts/Commands/`](../scripts/Commands/) extending `Symfony\Component\Console\Command\Command`.
+2. Register it in [`scripts/Application.php`](../scripts/Application.php).
 3. Add a root `composer.json` script that delegates to `@php run <command>` when appropriate.
-4. Extend [`scripts/run.test.php`](scripts/run.test.php) if the new command has non-trivial routing behavior.
+4. Extend [`scripts/run.test.php`](../scripts/run.test.php) if the new command has non-trivial routing behavior.
 
-Package-level `composer.json` scripts call `php ../../run <command> <pkg-name>` directly — they do not need a separate script file per package.
+Package-level `composer.json` scripts call `php ../../run <command> <pkg-name>` directly and do not need a separate script file per package.
 
 ## When to extend the shared config
 
 **Edit root commands, helpers, or config** only when the change applies to **all** packages (e.g. adding a new php-cs-fixer rule, changing the PHPStan level).
 
-**Add a package-level override** only when the package genuinely cannot follow the root config. Document the reason in the package's `composer.json` or `AGENTS.md`.
-
-## Checklist
-
-- [ ] Package has `lint`, `lint:ci`, `lint:format`, `lint:check` scripts in `composer.json`
-- [ ] Scripts delegate to `../../run lint:format <pkg>` and `../../run lint:check <pkg>`
-- [ ] No per-package `.php-cs-fixer.php` or `phpstan.neon` added
-- [ ] `composer run lint:ci` passes from the package directory
-
-## Package-level overrides
-
-Before applying this harness, check whether the target package defines `packages/<pkg>/AGENTS.md` or `packages/<pkg>/context/`. If either exists and contradicts this file on the same topic, **follow the package-level instruction** (see [`context/README.md`](README.md#instruction-precedence)).
+**Add a package-level override** only when the package genuinely cannot follow the root config. Document the reason in the package's `composer.json`.
 
 ## Reference
 
