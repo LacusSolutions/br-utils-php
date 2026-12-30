@@ -76,10 +76,10 @@ Tilde notation allows only patch-level updates within the pinned minor line (`~1
 When bumping a **tilde-constrained** internal dependency, specify the **full `X.Y.Z` version** based on the currently published release. Look up the latest tag with:
 
 ```bash
-cd php && git tag -l 'lacus/<pkg>@*' | sort -V | tail -n 1
+cd php && git tag -l "$(jq -r '.name' packages/<pkg>/composer.json)@*" | sort -V | tail -n 1
 ```
 
-Strip the `lacus/<pkg>@` prefix to get the bare SemVer (e.g. `1.1.0`), then write `~1.1.0`. For `lacus/br-utils-commons`, bump the caret minor line instead (e.g. `^1.0` → `^1.1`) when a new minor release should be adopted.
+Tags use the package's Composer name (`lacus/<pkg>` for most packages, `lacus/br-utils-commons` for `commons`). Strip the `<composer-name>@` prefix to get the bare SemVer (e.g. `1.1.0`), then write `~1.1.0`. For `lacus/br-utils-commons`, bump the caret minor line instead (e.g. `^1.0` → `^1.1`) when a new minor release should be adopted.
 
 After editing any `composer.json` dependency field, install and regenerate the lockfile:
 

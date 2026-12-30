@@ -6,22 +6,24 @@ Each package keeps a manual `packages/<pkg>/CHANGELOG.md` that lists user-facing
 
 - `packages/<pkg>/CHANGELOG.md` files are managed manually.
 - Do **not** edit released sections; once tagged, history is immutable.
-- Do **not** edit the top-level `# lacus/<pkg>` heading.
+- Do **not** edit the top-level `# <composer-name>` heading (usually `# lacus/<pkg>`; `# lacus/br-utils-commons` for `commons`).
 - Do **not** run `php run release` or `composer run release`; that is maintainer-only.
 
 ## Step 1: Determine the latest released version
 
+Release tags use the package's Composer name from `packages/<pkg>/composer.json` (for example `lacus/br-utils-commons@1.0.0` for `packages/commons`):
+
 ```bash
-cd php && git tag -l 'lacus/<pkg>@*' | sort -V | tail -n 3
+cd php && git tag -l "$(jq -r '.name' packages/<pkg>/composer.json)@*" | sort -V | tail -n 3
 ```
 
-The last line is the latest released version. Strip the `lacus/<pkg>@` prefix to get the bare SemVer (e.g. `2.0.0`).
+The last line is the latest released version. Strip the `<composer-name>@` prefix to get the bare SemVer (e.g. `2.0.0`).
 
 If no tag exists yet, the package has never been released, so the first proposed version is `1.0.0`.
 
 ## Step 2: Inspect the top of `CHANGELOG.md`
 
-The file always starts with `# lacus/<pkg>` followed by version blocks. Look at the **top-most** `## x.y.z` heading:
+The file always starts with `# <composer-name>` followed by version blocks. Look at the **top-most** `## x.y.z` heading:
 
 - If it **equals** the latest released tag → the section is released. **Prepend a new section** with a freshly proposed version above it.
 - If it is **greater** than the latest released tag → the section is the current in-progress version. **Append or refine** that section instead of creating a new one. If the new change is more severe than the proposed bump (e.g. a breaking change arrives when the section was a patch), **promote** the heading (`## 1.0.1` → `## 2.0.0`) and reorganize the bullets.
@@ -137,4 +139,4 @@ Major with migration tip:
 |---------|------|
 | Format reference | `packages/cnpj-fmt/CHANGELOG.md` |
 | DV format reference | `packages/cpf-dv/CHANGELOG.md` |
-| Tag lookup | `git tag -l 'lacus/<pkg>@*' \| sort -V` |
+| Tag lookup | `git tag -l "$(jq -r '.name' packages/<pkg>/composer.json)@*" \| sort -V` |

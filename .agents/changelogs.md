@@ -23,7 +23,7 @@ Update `packages/<pkg>/CHANGELOG.md` using the [changelog guide](../docs/changel
 
 ## Checklist
 
-- [ ] Latest released tag checked with `git tag -l 'lacus/<pkg>@*' | sort -V | tail -n 3`
+- [ ] Latest released tag checked with `git tag -l "$(jq -r '.name' packages/<pkg>/composer.json)@*" | sort -V | tail -n 3` (tags use the Composer name, e.g. `lacus/br-utils-commons@1.0.0` for `commons`)
 - [ ] Top-most `## x.y.z` section compared against the latest tag (prepend vs refine/promote)
 - [ ] Dev-only changes skipped; only user-facing changes documented
 - [ ] SemVer level chosen cumulatively since the latest released tag (never downgraded)
@@ -41,4 +41,4 @@ Before applying this harness, check whether the target package defines `packages
 | Contributor guide | [`docs/changelogs.md`](../docs/changelogs.md) |
 | Format reference | `packages/cnpj-fmt/CHANGELOG.md` |
 | DV format reference | `packages/cpf-dv/CHANGELOG.md` |
-| Tag lookup | `git tag -l 'lacus/<pkg>@*' \| sort -V` |
+| Tag lookup | `git tag -l "$(jq -r '.name' packages/<pkg>/composer.json)@*" \| sort -V` |
