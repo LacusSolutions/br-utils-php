@@ -36,6 +36,8 @@ Per matrix cell:
 2. `composer validate --strict`
 3. `composer test` in the package directory (passes `API_URL` and `API_TOKEN` env vars)
 
+Before installing package dependencies, both reusable workflows register local monorepo packages as temporary path repositories (versions taken from each package's `CHANGELOG.md`). This lets CI resolve unpublished internal packages such as `lacus/br-utils-commons` without changing committed `composer.json` manifests.
+
 ## Release workflow (`.github/workflows/release.yml`)
 
 Triggered by **manual `workflow_dispatch`** only. Inputs: `package` (required, the package folder name), `version` (optional; defaults to latest section in `CHANGELOG.md`).
