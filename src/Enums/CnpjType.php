@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Lacus\BrUtils\Cnpj\Enums;
 
-use Lacus\Utils\SequenceType;
+use Lacus\BrUtils\Commons\SequenceType;
 
 /**
  * @deprecated (v2.1.0+) This enum will be renamed to `CnpjGenerationType` in
