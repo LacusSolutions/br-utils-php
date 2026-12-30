@@ -1,3 +1,5 @@
+![br-utils-commons for PHP](https://br-utils.vercel.app/img/cover_commons.jpg)
+
 # Lacus Solutions' BR Utils Commons
 
 [![Packagist Version](https://img.shields.io/packagist/v/lacus/br-utils-commons)](https://packagist.org/packages/lacus/br-utils-commons)
