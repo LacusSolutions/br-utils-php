@@ -1,0 +1,63 @@
+{
+  "name": "lacus/br-utils-commons",
+  "type": "library",
+  "description": "Shared foundation utilities for Lacus BR Utils packages (type description, HTML escaping, URI encoding, random sequences)",
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Julio L. Muller",
+      "email": "juliolmuller@outlook.com",
+      "homepage": "https://juliolmuller.github.io"
+    }
+  ],
+  "keywords": [
+    "br-utils",
+    "commons",
+    "utils",
+    "utilities",
+    "type",
+    "escape",
+    "html",
+    "random",
+    "sequence"
+  ],
+  "support": {
+    "issues": "https://github.com/LacusSolutions/br-utils-php/issues",
+    "source": "https://github.com/LacusSolutions/br-utils-php"
+  },
+  "scripts": {
+    "lint": [
+      "@lint:format",
+      "@lint:check"
+    ],
+    "lint:ci": [
+      "@lint:format --dry-run",
+      "@lint:check --dry-run"
+    ],
+    "lint:format": "@php ../../run lint:format commons",
+    "lint:check": "@php ../../run lint:check commons",
+    "test": "phpunit",
+    "test:watch": "phpunit-watcher watch",
+    "test-coverage": "phpunit --coverage-html coverage"
+  },
+  "config": {
+    "sort-packages": true
+  },
+  "require": {
+    "php": "^8.2"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^10.5",
+    "spatie/phpunit-watcher": "~1.24"
+  },
+  "autoload": {
+    "psr-4": {
+      "Lacus\\BrUtils\\Commons\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Lacus\\BrUtils\\Tests\\Commons\\": "tests/"
+    }
+  }
+}
