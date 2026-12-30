@@ -121,7 +121,7 @@ Enum com valor de apoio para a opção `type`:
 Métodos auxiliares:
 
 - `CnpjValidationType::values(): list<string>`
-- `toSequenceType(): SequenceType` (de **`lacus/utils`**)
+- `toSequenceType(): SequenceType` (de **`lacus/br-utils-commons`**)
 
 Os literais `'alphanumeric'` e `'numeric'` também são aceitos onde `type` é documentado.
 
