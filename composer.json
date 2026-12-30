@@ -48,7 +48,7 @@
   },
   "require": {
     "php": "^8.2",
-    "lacus/utils": "^1.0"
+    "lacus/br-utils-commons": "^1.0"
   },
   "require-dev": {
     "pestphp/pest": "^3.8"

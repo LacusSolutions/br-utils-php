@@ -1,5 +1,11 @@
 # lacus/cnpj-fmt
 
+## 2.0.1
+
+### Patch Changes
+
+- **Dependency rename** — Runtime dependency `lacus/utils` replaced with `lacus/br-utils-commons` (`^1.0`); internal imports moved to `Lacus\BrUtils\Commons\`.
+
 ## 2.0.0
 
 ### 🎉 v2 at a glance 🎊
