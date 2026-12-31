@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Lacus\CpfGen\Tests;
 
 use InvalidArgumentException;
-use Lacus\CpfGen\Tests\Utils\ExternalCpfValidator;
+use Lacus\CpfGen\Tests\Utils\CpfValidator;
 
 trait CpfGeneratorTestCases
 {
-    use ExternalCpfValidator;
+    use CpfValidator;
 
     abstract protected function generate(
         ?bool $format = null,

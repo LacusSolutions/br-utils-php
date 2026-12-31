@@ -179,7 +179,7 @@ For packages still on PHPUnit, follow existing test files in `packages/cpf-fmt/t
 
 ### External API tests
 
-`cpf-gen` and `br-utils` call a remote validation API in some tests. These require `.env.test` with `API_URL` and `API_TOKEN`. Do not add new external API test dependencies without developer approval.
+Do not add new external API test dependencies without developer approval.
 
 ---
 
