@@ -7,13 +7,26 @@
 [![Last Update Date](https://img.shields.io/github/last-commit/LacusSolutions/br-utils-php)](https://github.com/LacusSolutions/br-utils-php)
 [![Project License](https://img.shields.io/github/license/LacusSolutions/br-utils-php)](https://github.com/LacusSolutions/br-utils-php/blob/main/LICENSE)
 
-Utility function/class to generate valid CPF (Brazilian personal ID).
+> 🌎 [Acessar documentação em português](https://github.com/LacusSolutions/br-utils-php/blob/main/packages/cpf-gen/README.pt.md)
+
+A PHP utility to generate valid CPF (Brazilian Individual's Taxpayer ID).
 
 ## PHP Support
 
-| ![PHP 8.1](https://img.shields.io/badge/PHP-8.1-777BB4?logo=php&logoColor=white) | ![PHP 8.2](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white) | ![PHP 8.3](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white) | ![PHP 8.4](https://img.shields.io/badge/PHP-8.4-777BB4?logo=php&logoColor=white) |
-|--- | --- | --- | --- |
+| ![PHP 8.2](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white) | ![PHP 8.3](https://img.shields.io/badge/PHP-8.3-777BB4?logo=php&logoColor=white) | ![PHP 8.4](https://img.shields.io/badge/PHP-8.4-777BB4?logo=php&logoColor=white) | ![PHP 8.5](https://img.shields.io/badge/PHP-8.5-777BB4?logo=php&logoColor=white) |
+| --- | --- | --- | --- |
 | Passing ✔ | Passing ✔ | Passing ✔ | Passing ✔ |
+
+## Features
+
+- ✅ **Numeric CPF generation**: Generates 11-digit CPF values with numeric check digits
+- ✅ **Flexible options API**: Use named arguments or a `CpfGeneratorOptions` instance
+- ✅ **Configurable base prefix**: Provide up to 9 digits and generate only missing positions
+- ✅ **Format output toggle**: Return compact (`11` chars) or formatted (`14` chars) output
+- ✅ **Per-call override model**: Instance defaults can be overridden for one `generate()` call only
+- ✅ **Typed option validation**: Dedicated `TypeError`/`Exception` subclasses for invalid option usage
+- ✅ **Dual API style**: Object-oriented (`CpfGenerator`) and functional (`cpf_gen()`)
+- ✅ **Minimal dependencies**: Uses internal `lacus/br-utils-commons` and `lacus/cpf-dv` packages only
 
 ## Installation
 
@@ -26,70 +39,149 @@ $ composer require lacus/cpf-gen
 
 ```php
 <?php
-// Using class-based resource
-use Lacus\CpfGen\CpfGenerator;
 
-// Or using function-based one
-use function Lacus\CpfGen\cpf_gen;
+use Lacus\BrUtils\Cpf\CpfGenerator;
+use Lacus\BrUtils\Cpf\CpfGeneratorOptions;
+
+use function Lacus\BrUtils\Cpf\cpf_gen;
+```
+
+## Quick start
+
+```php
+<?php
+
+use Lacus\BrUtils\Cpf\CpfGenerator;
+
+$generator = new CpfGenerator();
+
+$generator->generate();                // e.g. "47844241055"
+$generator->generate(format: true);    // e.g. "478.442.410-55"
 ```
 
 ## Usage
 
-### Object-Oriented Usage
+The main entry points are the class `CpfGenerator`, the options object `CpfGeneratorOptions`, and the helper `cpf_gen()`.
+
+### `CpfGenerator`
+
+- **`__construct`**: `new CpfGenerator(?CpfGeneratorOptions $options = null, $format = null, $prefix = null)`
+
+  If `$options` is a `CpfGeneratorOptions` instance, that same instance is stored internally (mutations later affect future `generate()` calls with no per-call override). Otherwise, a new options object is built from named values.
+
+- **`getOptions()`**: Returns the internal `CpfGeneratorOptions` instance.
+- **`generate`**: `generate(?CpfGeneratorOptions $options = null, $format = null, $prefix = null): string`
+
+  Per-call options are merged over instance defaults only for that call. Returned value is:
+
+  - `11` characters when `format = false` (default)
+  - `14` characters with separators when `format = true` (`000.000.000-00`)
 
 ```php
+<?php
+
+use Lacus\BrUtils\Cpf\CpfGenerator;
+
 $generator = new CpfGenerator();
-$cpf = $generator->generate(); // returns '47844241055'
 
-// With options
-$cpf = $generator->generate(
-    format: true
-); // returns '478.442.410-55'
-
-$cpf = $generator->generate(
-    prefix: '528250911'
-); // returns '52825091138'
-
-$cpf = $generator->generate(
-    prefix: '528250911',
-    format: true
-); // returns '528.250.911-38'
+$generator->generate();                                  // e.g. "47844241055"
+$generator->generate(format: true);                      // e.g. "478.442.410-55"
+$generator->generate(prefix: '123456789');               // e.g. "12345678909"
+$generator->generate(prefix: '123456789', format: true); // e.g. "123.456.789-09"
 ```
 
-The options can be provided to the constructor or the `generate()` method. If passed to the constructor, the options will be attached to the `CpfGenerator` instance. When passed to the `generate()` method, it only applies the options to that specific call.
+Default options on the instance; per-call overrides:
 
 ```php
 $generator = new CpfGenerator(format: true);
 
-$cpf1 = $generator->generate(); // '478.442.410-55' (uses instance options)
-$cpf2 = $generator->generate(format: false); // '47844241055' (overrides instance options)
-$cpf3 = $generator->generate(); // '123.456.789-01' (uses instance options again)
+$generator->generate();                // formatted CPF
+$generator->generate(format: false);   // this call only: unformatted
+$generator->generate();                // formatted again (instance defaults preserved)
 ```
 
-### Imperative programming
+### `CpfGeneratorOptions`
 
-The helper function `cpf_gen()` is just a functional abstraction. Internally it creates an instance of `CpfGenerator` and calls the `generate()` method right away.
+`CpfGeneratorOptions` encapsulates generator configuration (`format`, `prefix`), supports magic property access (`__get`/`__set`), and can merge layered values through `overrides`.
 
-```php
-$cpf = cpf_gen(); // returns '47844241055'
+- **Constructor**: `new CpfGeneratorOptions($format = null, $prefix = null, ?array $overrides = [])`
+  - `overrides` accepts a list of arrays and/or other `CpfGeneratorOptions` instances
+  - merge order is left to right (last override wins)
+- **`set(...)`**: Updates one or more option values and returns `$this`
+- **`getAll()`**: Returns a shallow snapshot array (`format`, `prefix`)
 
-$cpf = cpf_gen(format: true); // returns '478.442.410-55'
-
-$cpf = cpf_gen(prefix: '528250911'); // returns '52825091138'
-
-$cpf = cpf_gen(prefix: '528250911', format: true); // returns '528.250.911-38'
-```
-
-### Generator Options
+### Generation options
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `format` | `?bool` | `false` | Whether to format the output with dots and dash |
-| `prefix` | `?string` | `''` | If you have CPF initials and want to complete it with valid digits. The string provided must contain between 0 and 9 digits! |
+| `format` | `?bool` | `false` | When `true`, returns formatted CPF (`000.000.000-00`); otherwise returns compact 11-character output |
+| `prefix` | `?string` | `''` | Base seed for generation. Non-numeric chars are stripped and only the first 9 digits (indexes `0`-`8`) are used; characters at index `9+` are ignored |
+
+`prefix` validation rules:
+
+- a 9-digit all-zeros base ID (`000000000`) is rejected
+- 9 repeated numeric digits are rejected (e.g. `111111111`)
+
+### Functional helper
+
+`cpf_gen()` is a convenience wrapper:
+
+- Builds a new `CpfGenerator` with the same constructor arguments
+- Calls `generate()` once
+
+```php
+$cpf = cpf_gen();               // e.g. "47844241055"
+$cpf = cpf_gen(format: true);   // e.g. "478.442.410-55"
+$cpf = cpf_gen(prefix: '123456789');
+```
+
+### Errors & exceptions
+
+This package uses **TypeError vs Exception** semantics:
+
+- **Type errors** indicate wrong API/option types
+- **Exceptions** indicate invalid option values or business-rule violations
+
+Relevant classes:
+
+- `CpfGeneratorTypeError` (abstract, extends PHP `TypeError`)
+- `CpfGeneratorOptionsTypeError`
+- `CpfGeneratorException` (abstract, extends `Exception`)
+- `CpfGeneratorOptionPrefixInvalidException`
+
+```php
+<?php
+
+use Lacus\BrUtils\Cpf\CpfGenerator;
+use Lacus\BrUtils\Cpf\Exceptions\CpfGeneratorOptionPrefixInvalidException;
+use Lacus\BrUtils\Cpf\Exceptions\CpfGeneratorOptionsTypeError;
+
+try {
+    $generator = new CpfGenerator(prefix: '000000000');
+    $generator->generate();
+} catch (CpfGeneratorOptionPrefixInvalidException $e) {
+    echo $e->getMessage();
+}
+
+try {
+    new CpfGenerator(prefix: 123);
+} catch (CpfGeneratorOptionsTypeError $e) {
+    echo $e->getMessage();
+}
+```
+
+## API
+
+- **`CpfGenerator`**: Generates CPF values with optional default options and per-call overrides
+- **`CpfGeneratorOptions`**: Options value object for `CpfGenerator`
+- **`cpf_gen()`**: Convenience wrapper for one-shot usage
+- **`CpfGeneratorOptions::CPF_LENGTH`**: `11`
+- **`CpfGeneratorOptions::CPF_PREFIX_MAX_LENGTH`**: `9`
+- **Exceptions**: `CpfGeneratorTypeError`, `CpfGeneratorException`, `CpfGeneratorOptionsTypeError`, `CpfGeneratorOptionPrefixInvalidException`
 
 ## Contribution & Support
 
-We welcome contributions! Please see our [Contributing Guidelines](https://github.com/LacusSolutions/br-utils-php/blob/main/CONTRIBUTING.md) for details. But if you find this project helpful, please consider:
+We welcome contributions! Please see our [Contributing Guidelines](https://github.com/LacusSolutions/br-utils-php/blob/main/CONTRIBUTING.md) for details. If you find this project helpful, please consider:
 
 - ⭐ Starring the repository
 - 🤝 Contributing to the codebase
@@ -98,7 +190,7 @@ We welcome contributions! Please see our [Contributing Guidelines](https://githu
 
 ## License
 
-This project is licensed under the MIT License - see the [LICENSE](https://github.com/LacusSolutions/br-utils-php/blob/main/LICENSE) file for details.
+This project is licensed under the MIT License — see the [LICENSE](https://github.com/LacusSolutions/br-utils-php/blob/main/LICENSE) file for details.
 
 ## Changelog
 
