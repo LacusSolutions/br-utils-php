@@ -24,12 +24,6 @@ use Lacus\BrUtils\Cpf\Exceptions\CpfFormatterOptionsTypeError;
 class CpfFormatter
 {
     /**
-     * A rarely-used 1-length character that is replaced with `hiddenKey` when
-     * `hidden` is `true`.
-     */
-    private const HIDDEN_KEY_PLACEHOLDER = CpfFormatterOptions::DISALLOWED_KEY_CHARACTERS[0];
-
-    /**
      * The default options used by this formatter instance.
      */
     private readonly CpfFormatterOptions $options;
@@ -44,8 +38,9 @@ class CpfFormatter
      * When `$options` is a `CpfFormatterOptions` instance, that instance is used
      * directly (no copy is created). Mutating it later (e.g. via the
      * `getOptions` return value or the original reference) affects future
-     * `format` calls that do not pass per-call options. When a plain array or
-     * nothing is passed, a new `CpfFormatterOptions` instance is created from it.
+     * `format` calls that do not pass per-call options. When no options instance
+     * is passed, a new `CpfFormatterOptions` instance is created from the named
+     * option parameters.
      *
      * @param ?CpfFormatterOptions $options
      * @param ?bool $hidden
@@ -66,15 +61,15 @@ class CpfFormatter
      */
     public function __construct(
         ?CpfFormatterOptions $options = null,
-        $hidden = null,
-        $hiddenKey = null,
-        $hiddenStart = null,
-        $hiddenEnd = null,
-        $dotKey = null,
-        $dashKey = null,
-        $escape = null,
-        $encode = null,
-        $onFail = null,
+        mixed $hidden = null,
+        mixed $hiddenKey = null,
+        mixed $hiddenStart = null,
+        mixed $hiddenEnd = null,
+        mixed $dotKey = null,
+        mixed $dashKey = null,
+        mixed $escape = null,
+        mixed $encode = null,
+        mixed $onFail = null,
     ) {
         $this->options = $options instanceof CpfFormatterOptions
             ? $options
@@ -124,7 +119,17 @@ class CpfFormatter
      * call only; the instance defaults are unchanged.
      *
      * @param string|list<string> $cpfInput
-     * @param ?CpfFormatterOptions $options
+     * @param CpfFormatterOptions|array{
+     *     hidden?: bool|null,
+     *     hiddenKey?: string|null,
+     *     hiddenStart?: int|null,
+     *     hiddenEnd?: int|null,
+     *     dotKey?: string|null,
+     *     dashKey?: string|null,
+     *     escape?: bool|null,
+     *     encode?: bool|null,
+     *     onFail?: (Closure(mixed, CpfFormatterException): string)|null
+     * }|null $options
      * @param ?bool $hidden
      * @param ?string $hiddenKey
      * @param ?int $hiddenStart
@@ -143,40 +148,65 @@ class CpfFormatter
      * @throws CpfFormatterInputTypeError If the input is not a string or array of strings.
      */
     public function format(
-        $cpfInput,
-        $options = null,
-        $hidden = null,
-        $hiddenKey = null,
-        $hiddenStart = null,
-        $hiddenEnd = null,
-        $dotKey = null,
-        $dashKey = null,
-        $escape = null,
-        $encode = null,
-        $onFail = null,
+        mixed $cpfInput,
+        mixed $options = null,
+        mixed $hidden = null,
+        mixed $hiddenKey = null,
+        mixed $hiddenStart = null,
+        mixed $hiddenEnd = null,
+        mixed $dotKey = null,
+        mixed $dashKey = null,
+        mixed $escape = null,
+        mixed $encode = null,
+        mixed $onFail = null,
     ): string {
         $actualInput = $this->toStringInput($cpfInput);
+
+        $baseOptions = $this->options->getAll();
+        $resolvedHiddenStart = $hiddenStart ?? $baseOptions['hiddenStart'];
+        $resolvedHiddenEnd = $hiddenEnd ?? $baseOptions['hiddenEnd'];
+        $perCallOverrides = [];
+
+        if ($options instanceof CpfFormatterOptions) {
+            $perCallOverrides = $options->getAll();
+            $resolvedHiddenStart = $perCallOverrides['hiddenStart'];
+            $resolvedHiddenEnd = $perCallOverrides['hiddenEnd'];
+        } elseif (is_array($options)) {
+            $perCallOverrides = $options;
+
+            if (($options['hiddenStart'] ?? null) !== null) {
+                $resolvedHiddenStart = $options['hiddenStart'];
+            }
+
+            if (($options['hiddenEnd'] ?? null) !== null) {
+                $resolvedHiddenEnd = $options['hiddenEnd'];
+            }
+        }
+
+        unset($perCallOverrides['hiddenStart'], $perCallOverrides['hiddenEnd']);
+
+        $baseOptions['hiddenStart'] = $resolvedHiddenStart;
+        $baseOptions['hiddenEnd'] = $resolvedHiddenEnd;
+
         $actualOptions = new CpfFormatterOptions(
-            ...$this->options->getAll(),
+            ...$baseOptions,
             overrides: [
                 [
                     'hidden' => $hidden,
                     'hiddenKey' => $hiddenKey,
-                    'hiddenStart' => $hiddenStart,
-                    'hiddenEnd' => $hiddenEnd,
                     'dotKey' => $dotKey,
                     'dashKey' => $dashKey,
                     'escape' => $escape,
                     'encode' => $encode,
                     'onFail' => $onFail,
                 ],
-                $options ?? [],
+                $perCallOverrides,
             ],
         );
 
         $formattedCpf = preg_replace('/[^0-9]/', '', $actualInput) ?? '';
 
-        if (mb_strlen($formattedCpf, 'UTF-8') !== CpfFormatterOptions::CPF_LENGTH) {
+        if (strlen($formattedCpf) !== CpfFormatterOptions::CPF_LENGTH) {
             $exception = new CpfFormatterInputLengthException(
                 $cpfInput,
                 $formattedCpf,
@@ -186,28 +216,19 @@ class CpfFormatter
             return ($actualOptions->onFail)($cpfInput, $exception);
         }
 
-        if ($actualOptions->hidden) {
-            $startingPart = mb_substr($formattedCpf, 0, $actualOptions->hiddenStart, 'UTF-8');
-            $endingPart = mb_substr($formattedCpf, $actualOptions->hiddenEnd + 1, null, 'UTF-8');
-            $hiddenPartLength = $actualOptions->hiddenEnd - $actualOptions->hiddenStart + 1;
-            $hiddenPart = str_repeat(self::HIDDEN_KEY_PLACEHOLDER, $hiddenPartLength);
+        $digits = str_split($formattedCpf);
 
-            $formattedCpf = $startingPart . $hiddenPart . $endingPart;
+        if ($actualOptions->hidden) {
+            for ($index = $actualOptions->hiddenStart; $index <= $actualOptions->hiddenEnd; $index++) {
+                $digits[$index] = $actualOptions->hiddenKey;
+            }
         }
 
-        $formattedCpf =
-            mb_substr($formattedCpf, 0, 3, 'UTF-8')
-            . $actualOptions->dotKey
-            . mb_substr($formattedCpf, 3, 3, 'UTF-8')
-            . $actualOptions->dotKey
-            . mb_substr($formattedCpf, 6, 3, 'UTF-8')
-            . $actualOptions->dashKey
-            . mb_substr($formattedCpf, 9, 2, 'UTF-8');
-        $formattedCpf = str_replace(
-            self::HIDDEN_KEY_PLACEHOLDER,
-            $actualOptions->hiddenKey,
-            $formattedCpf,
-        );
+        array_splice($digits, 9, 0, [$actualOptions->dashKey]);
+        array_splice($digits, 6, 0, [$actualOptions->dotKey]);
+        array_splice($digits, 3, 0, [$actualOptions->dotKey]);
+
+        $formattedCpf = implode('', $digits);
 
         if ($actualOptions->escape) {
             $formattedCpf = HtmlUtils::escape($formattedCpf);

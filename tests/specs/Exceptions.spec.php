@@ -260,6 +260,15 @@ describe('CpfFormatterInputLengthException', function () {
             expect($exception->actualInput)->toBe($actualInput);
         });
 
+        it('handles array input containing malformed UTF-8', function () {
+            $actualInput = ["12345\xFF"];
+
+            $exception = new CpfFormatterInputLengthException($actualInput, '12345', 11);
+
+            expect($exception->actualInput)->toBe($actualInput);
+            expect($exception->getMessage())->toContain('does not contain 11 digits');
+        });
+
         it('omits evaluated input when it matches the original input', function () {
             $exception = new CpfFormatterInputLengthException('12345', '12345', 11);
 

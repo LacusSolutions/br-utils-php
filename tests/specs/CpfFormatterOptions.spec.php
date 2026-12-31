@@ -143,6 +143,18 @@ describe('CpfFormatterOptions', function () {
 
                 expect($options->hiddenKey)->toBe('#');
             });
+
+            it('merges split hidden range overrides before normalizing', function () {
+                $options = new CpfFormatterOptions(
+                    overrides: [
+                        ['hiddenEnd' => 2],
+                        ['hiddenStart' => 6],
+                    ],
+                );
+
+                expect($options->hiddenStart)->toBe(2);
+                expect($options->hiddenEnd)->toBe(6);
+            });
         });
     });
 

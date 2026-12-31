@@ -37,19 +37,21 @@ const CPF_LENGTH = 11;
  *   `hiddenEnd` are out of valid range.
  * @throws \Lacus\BrUtils\Cpf\Exceptions\CpfFormatterOptionsForbiddenKeyCharacterException If any key option
  *   contains a disallowed character.
+ * @throws \Lacus\BrUtils\Cpf\Exceptions\CpfFormatterInputTypeError If the input is not a string or array of
+ *   strings.
  */
 function cpf_fmt(
-    $cpfInput,
-    $options = null,
-    $hidden = null,
-    $hiddenKey = null,
-    $hiddenStart = null,
-    $hiddenEnd = null,
-    $dotKey = null,
-    $dashKey = null,
-    $escape = null,
-    $encode = null,
-    $onFail = null,
+    mixed $cpfInput,
+    mixed $options = null,
+    mixed $hidden = null,
+    mixed $hiddenKey = null,
+    mixed $hiddenStart = null,
+    mixed $hiddenEnd = null,
+    mixed $dotKey = null,
+    mixed $dashKey = null,
+    mixed $escape = null,
+    mixed $encode = null,
+    mixed $onFail = null,
 ): string {
     $formatter = new CpfFormatter(
         $options,

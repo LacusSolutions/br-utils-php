@@ -17,6 +17,11 @@ use ReflectionClass;
  */
 abstract class CpfFormatterException extends Exception
 {
+    /**
+     * Creates a new CPF formatter exception with the given message.
+     *
+     * @param string $message Human-readable description of the failure.
+     */
     public function __construct(string $message)
     {
         parent::__construct($message);
