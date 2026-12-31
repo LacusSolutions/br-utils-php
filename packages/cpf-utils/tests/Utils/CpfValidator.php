@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Lacus\CpfGen\Tests\Utils;
+namespace Lacus\CpfUtils\Tests\Utils;
 
-trait ExternalCpfValidator
+trait CpfValidator
 {
     protected function isValid(string $cpfString): bool
     {

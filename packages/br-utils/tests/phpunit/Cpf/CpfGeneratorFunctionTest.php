@@ -6,7 +6,7 @@ namespace Lacus\BrUtils\Tests\Legacy\Cpf;
 
 use function Lacus\BrUtils\Cpf\cpf_gen;
 
-use Lacus\CpfGen\Tests\CpfGeneratorTestCases;
+use Lacus\BrUtils\Tests\Legacy\Utils\CpfGeneratorTestCases;
 use PHPUnit\Framework\TestCase;
 
 class CpfGeneratorFunctionTest extends TestCase
