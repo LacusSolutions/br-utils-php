@@ -2,9 +2,22 @@
 
 ## 2.0.0
 
+### 🎉 v2 at a glance 🎊
+
+- 🛡️ **Structured errors** — Typed `CpfFormatterTypeError` and `CpfFormatterException` hierarchies with concrete subclasses for clearer error handling.
+- ⚙️ **Flexible options API** — Pass `CpfFormatterOptions` or named parameters to `CpfFormatter`, `cpf_fmt()`, and `format()`, with per-call overrides.
+
 ### BREAKING CHANGES
 
-- **Release alignment** — Major version bump for the BR Utils `br-utils-commons` release.
+- **Namespace** — Public API moved from `Lacus\CpfFmt\` to `Lacus\BrUtils\Cpf\`; update `use` statements and autoload expectations.
+- **PHP & dependencies** — Minimum PHP version is now `^8.2` and runtime dependency `lacus/br-utils-commons` (`^1.0`) was added.
+- **Input type** — `CpfFormatter::format()` and `cpf_fmt()` accept `string|list<string>` (arrays are concatenated); other values throw `CpfFormatterInputTypeError`.
+- **`onFail` callback** — Signature is `Closure(mixed $value, CpfFormatterException $exception): string`; default returns `''` and length failures pass `CpfFormatterInputLengthException` instead of `InvalidArgumentException`. To restore old behavior, pass `onFail: fn ($value) => $value`.
+- **Options API** — `CpfFormatterOptions::merge()` and getters/setters were removed; use constructor `overrides`, `set()`, and properties via `__get`/`__set` instead.
+
+### New features
+
+- **URL encoding & masking** — New `encode` option and placeholder-based masking with multi-character `hiddenKey` support.
 
 ## 1.0.0
 
