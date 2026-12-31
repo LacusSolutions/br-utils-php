@@ -37,7 +37,6 @@
     "lint:format": "@php ../../run lint:format cpf-fmt",
     "lint:check": "@php ../../run lint:check cpf-fmt",
     "test": "pest --configuration=.pest.config.xml",
-    "test:watch": "@test --watch",
     "test:cov": "@test --coverage-html coverage"
   },
   "config": {
