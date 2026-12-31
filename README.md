@@ -183,6 +183,16 @@ $out = (new CpfFormatter())->format(
 - **`CpfFormatterOptions::DISALLOWED_KEY_CHARACTERS`**: Characters forbidden in `hiddenKey`, `dotKey`, `dashKey`.
 - **`CpfFormatterOptions::getDefaultOnFail()`**: Shared default failure callback.
 
+## API
+
+- **`CpfFormatter`**: Main formatter class. Accepts default options in the constructor, exposes `getOptions()`, and formats input via `format()`.
+- **`CpfFormatterOptions`**: Options value object for `CpfFormatter` (`hidden`, `hiddenKey`, `hiddenStart`, `hiddenEnd`, `dotKey`, `dashKey`, `escape`, `encode`, `onFail`). Methods: `getAll()`, `set()`, `setHiddenRange()`, `getDefaultOnFail()`; constants: `CPF_LENGTH`, `DEFAULT_*`, `DISALLOWED_KEY_CHARACTERS`.
+- **`cpf_fmt()`**: One-shot helper that constructs a `CpfFormatter` and calls `format()`.
+- **`CPF_LENGTH`**: `11` — CPF digit count (`CpfFormatterOptions::CPF_LENGTH` and namespace constant in `cpf-fmt.php`).
+- **Exceptions**:
+  - `CpfFormatterTypeError` (extends `TypeError`): `CpfFormatterInputTypeError`, `CpfFormatterOptionsTypeError`.
+  - `CpfFormatterException` (extends `Exception`): `CpfFormatterInputLengthException`, `CpfFormatterOptionsHiddenRangeInvalidException`, `CpfFormatterOptionsForbiddenKeyCharacterException`.
+
 ## Contribution & Support
 
 We welcome contributions! Please see our [Contributing Guidelines](https://github.com/LacusSolutions/br-utils-php/blob/main/CONTRIBUTING.md) for details. If you find this project helpful, please consider:
