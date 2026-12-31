@@ -198,8 +198,8 @@ class CpfFormatterOptions
         $this->setEncode($encode);
         $this->setOnFail($onFail);
 
-        $resolvedHiddenStart = $this->options['hiddenStart'];
-        $resolvedHiddenEnd = $this->options['hiddenEnd'];
+        $resolvedHiddenStart = $hiddenStart ?? self::DEFAULT_HIDDEN_START;
+        $resolvedHiddenEnd = $hiddenEnd ?? self::DEFAULT_HIDDEN_END;
         $pendingOverrides = [];
 
         foreach (($overrides ?? []) as $override) {

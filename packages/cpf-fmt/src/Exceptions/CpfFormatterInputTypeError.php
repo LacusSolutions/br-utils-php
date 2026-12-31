@@ -19,6 +19,11 @@ class CpfFormatterInputTypeError extends CpfFormatterTypeError
     private const MAX_DESCRIBE_DEPTH = 8;
 
     /**
+     * Maximum number of values visited while describing the input type.
+     */
+    private const MAX_DESCRIBE_NODES = 1024;
+
+    /**
      * Creates a new CPF formatter input type error.
      *
      * @param mixed $actualInput The original input; preserved as-is even when it contains recursive arrays.
@@ -26,7 +31,8 @@ class CpfFormatterInputTypeError extends CpfFormatterTypeError
      */
     public function __construct(mixed $actualInput, string $expectedType)
     {
-        $actualInputType = self::describeInput($actualInput);
+        $budget = self::MAX_DESCRIBE_NODES;
+        $actualInputType = self::describeInput($actualInput, false, 0, $budget);
 
         parent::__construct(
             $actualInput,
@@ -43,11 +49,18 @@ class CpfFormatterInputTypeError extends CpfFormatterTypeError
      * @param mixed $value
      * @param bool $inArray
      * @param int $depth
+     * @param int $budget Shared traversal budget (decremented for each visited value)
      *
      * @return string
      */
-    private static function describeInput(mixed $value, bool $inArray = false, int $depth = 0): string
+    private static function describeInput(mixed $value, bool $inArray, int $depth, int &$budget): string
     {
+        if ($budget <= 0) {
+            return 'Array';
+        }
+
+        $budget--;
+
         if (!is_array($value)) {
             return TypeDescriber::describe($value, $inArray);
         }
@@ -60,11 +73,13 @@ class CpfFormatterInputTypeError extends CpfFormatterTypeError
             return 'Array';
         }
 
-        $types = array_unique(array_map(
-            static fn (mixed $item): string => self::describeInput($item, true, $depth + 1),
-            $value,
-        ));
-        $types = array_values($types);
+        $types = [];
+
+        foreach ($value as $item) {
+            $types[] = self::describeInput($item, true, $depth + 1, $budget);
+        }
+
+        $types = array_values(array_unique($types));
         sort($types);
 
         if (count($types) === 1) {

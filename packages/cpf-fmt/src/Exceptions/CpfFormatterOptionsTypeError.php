@@ -16,7 +16,7 @@ class CpfFormatterOptionsTypeError extends CpfFormatterTypeError
     public readonly string $optionName;
 
     /**
-     * @param 'escape'|'hidden'|'hiddenKey'|'hiddenStart'|'hiddenEnd'|'dotKey'|'dashKey'|'encode'|'onFail' $optionName
+     * @param 'escape'|'hidden'|'hiddenKey'|'hiddenStart'|'hiddenEnd'|'dotKey'|'dashKey'|'encode'|'onFail'|'options' $optionName
      */
     public function __construct(string $optionName, mixed $actualInput, string $expectedType)
     {

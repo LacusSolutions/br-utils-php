@@ -181,6 +181,8 @@ class CpfFormatter
             if (($options['hiddenEnd'] ?? null) !== null) {
                 $resolvedHiddenEnd = $options['hiddenEnd'];
             }
+        } elseif ($options !== null) {
+            throw new CpfFormatterOptionsTypeError('options', $options, 'CpfFormatterOptions or array');
         }
 
         unset($perCallOverrides['hiddenStart'], $perCallOverrides['hiddenEnd']);
