@@ -155,6 +155,19 @@ describe('CpfFormatterOptions', function () {
                 expect($options->hiddenStart)->toBe(2);
                 expect($options->hiddenEnd)->toBe(6);
             });
+
+            it('preserves a named endpoint when an override changes the other endpoint', function () {
+                $options = new CpfFormatterOptions(
+                    hidden: true,
+                    hiddenEnd: 2,
+                    overrides: [
+                        ['hiddenStart' => 6],
+                    ],
+                );
+
+                expect($options->hiddenStart)->toBe(2);
+                expect($options->hiddenEnd)->toBe(6);
+            });
         });
     });
 

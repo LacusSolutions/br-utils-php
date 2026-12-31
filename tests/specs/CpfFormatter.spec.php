@@ -12,6 +12,7 @@ use Lacus\BrUtils\Cpf\Exceptions\CpfFormatterInputTypeError;
 use Lacus\BrUtils\Cpf\Exceptions\CpfFormatterOptionsForbiddenKeyCharacterException;
 use Lacus\BrUtils\Cpf\Exceptions\CpfFormatterOptionsHiddenRangeInvalidException;
 use Lacus\BrUtils\Cpf\Exceptions\CpfFormatterOptionsTypeError;
+use stdClass;
 
 describe('CpfFormatter', function () {
     describe('constructor', function () {
@@ -294,6 +295,24 @@ describe('CpfFormatter', function () {
                     expect(is_array($error->actualInput))->toBeTrue();
                 }
             });
+
+            it('throws CpfFormatterInputTypeError promptly for arrays with repeated self-references', function () use (&$format) {
+                $input = [];
+
+                for ($i = 0; $i < 8; $i++) {
+                    $input[$i] = &$input;
+                }
+
+                try {
+                    $format($input);
+
+                    expect(false)->toBeTrue('expected exception');
+                } catch (CpfFormatterInputTypeError $error) {
+                    expect($error->expectedType)->toBe('string or string[]');
+                    expect($error->actualType)->toBeString();
+                    expect(is_array($error->actualInput))->toBeTrue();
+                }
+            });
         });
 
         describe('when sanitized input length is not 11', function () use (&$format) {
@@ -425,6 +444,15 @@ describe('CpfFormatter', function () {
 
                 expect($splitOverrides)->toBe('12*.***.*89-10');
                 expect($singleSource)->toBe('12*.***.*89-10');
+            });
+
+            it('rejects unsupported per-call options containers', function () use (&$format) {
+                expect(fn () => $format('12345678910', 'bad'))
+                    ->toThrow(CpfFormatterOptionsTypeError::class, 'CPF formatting option "options" must be of type CpfFormatterOptions or array. Got string.');
+                expect(fn () => $format('12345678910', true))
+                    ->toThrow(CpfFormatterOptionsTypeError::class, 'CPF formatting option "options" must be of type CpfFormatterOptions or array. Got boolean.');
+                expect(fn () => $format('12345678910', new stdClass()))
+                    ->toThrow(CpfFormatterOptionsTypeError::class, 'CPF formatting option "options" must be of type CpfFormatterOptions or array. Got object.');
             });
         });
 
