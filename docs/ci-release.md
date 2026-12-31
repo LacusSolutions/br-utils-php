@@ -34,7 +34,7 @@ Per matrix cell:
 Per matrix cell:
 1. Checkout + setup PHP + install package `vendor/`
 2. `composer validate --strict`
-3. `composer test` in the package directory (passes `API_URL` and `API_TOKEN` env vars)
+3. `composer test` in the package directory
 
 Before installing package dependencies, both reusable workflows can register local monorepo packages as temporary path repositories (versions taken from each package's `CHANGELOG.md`). The CI workflow enables this through `use-local-packages: true` so unpublished internal packages such as `lacus/br-utils-commons` resolve without changing committed `composer.json` manifests. Release gates keep `use-local-packages: false` so a premature release fails before its tag is pushed.
 

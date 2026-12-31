@@ -85,6 +85,3 @@ jobs:
       packages: ${{ needs.discover.outputs.test-packages }}
       php-versions: '["8.2","8.3","8.4","8.5"]'
       use-local-packages: true
-      api-url: ${{ vars.BR_UTILS_API_URL }}
-    secrets:
-      api-token: ${{ secrets.BR_UTILS_API_TOKEN }}

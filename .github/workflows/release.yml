@@ -33,9 +33,6 @@ jobs:
       packages: ${{ format('["{0}"]', inputs.package) }}
       php-versions: ${{ format('["{0}","{1}"]', vars.MIN_PHP_VERSION, vars.MAX_PHP_VERSION) }}
       use-local-packages: false
-      api-url: ${{ vars.BR_UTILS_API_URL }}
-    secrets:
-      api-token: ${{ secrets.BR_UTILS_API_TOKEN }}
 
   prepare-release:
     name: Prepare Release Notes
