@@ -115,10 +115,6 @@ class CpfFormatterOptions
      * Characters that are not allowed in key options (`hiddenKey`, `dotKey`,
      * `dashKey`). They are reserved for internal formatting logic.
      *
-     * For now, it's only used to replace the hidden key placeholder in the
-     * CpfFormatter class. However, this set of characters is reserved for future
-     * use already.
-     *
      * @var list<string>
      */
     public const DISALLOWED_KEY_CHARACTERS = [
@@ -146,37 +142,34 @@ class CpfFormatterOptions
     /**
      * Creates a new instance of `CpfFormatterOptions`.
      *
-     * Options can be provided in multiple ways:
+     * Options can be provided as named parameters and/or via the `overrides`
+     * list:
      *
-     * 1. As a single options array or another `CpfFormatterOptions` instance.
-     * 2. As multiple override objects that are merged in order (later overrides take
-     *    precedence)
+     * 1. Named parameters set the base option values.
+     * 2. Each entry in `overrides` is an associative array of options or another
+     *    `CpfFormatterOptions` instance, merged in order (later entries take
+     *    precedence).
+     *
+     * Option arrays are not accepted directly as individual parameters. To apply
+     * an associative array, pass it as an override layer: `new
+     * CpfFormatterOptions(overrides: [$values])`. A `CpfFormatterOptions`
+     * instance in `overrides` is unpacked via its `getAll()` result.
      *
      * All options are optional and will default to their predefined values if not
      * provided. The `hiddenStart` and `hiddenEnd` options are validated to ensure
      * they are within the valid range [0, CPF_LENGTH - 1] and will be swapped if
      * `hiddenStart > hiddenEnd`.
      *
-     * @param ?bool $hidden
-     * @param ?string $hiddenKey
-     * @param ?int $hiddenStart
-     * @param ?int $hiddenEnd
-     * @param ?string $dotKey
-     * @param ?string $dashKey
-     * @param ?bool $escape
-     * @param ?bool $encode
-     * @param ?Closure(mixed, CpfFormatterException): string $onFail
-     * @param list<CpfFormatterOptions|array{
-     *     hidden?: bool|null,
-     *     hiddenKey?: string|null,
-     *     hiddenStart?: int|null,
-     *     hiddenEnd?: int|null,
-     *     dotKey?: string|null,
-     *     dashKey?: string|null,
-     *     escape?: bool|null,
-     *     encode?: bool|null,
-     *     onFail?: (Closure(mixed, CpfFormatterException): string|null)
-     * }|null> $overrides
+     * @param mixed $hidden
+     * @param mixed $hiddenKey
+     * @param mixed $hiddenStart
+     * @param mixed $hiddenEnd
+     * @param mixed $dotKey
+     * @param mixed $dashKey
+     * @param mixed $escape
+     * @param mixed $encode
+     * @param mixed $onFail
+     * @param list<CpfFormatterOptions|array<string, mixed>|null>|null $overrides
      *
      * @throws CpfFormatterOptionsTypeError If any option has an invalid type.
      * @throws CpfFormatterOptionsHiddenRangeInvalidException If `hiddenStart`
@@ -185,15 +178,15 @@ class CpfFormatterOptions
      *   option (`hiddenKey`, `dotKey`, `dashKey`) contains a disallowed character.
      */
     public function __construct(
-        $hidden = null,
-        $hiddenKey = null,
-        $hiddenStart = null,
-        $hiddenEnd = null,
-        $dotKey = null,
-        $dashKey = null,
-        $escape = null,
-        $encode = null,
-        $onFail = null,
+        mixed $hidden = null,
+        mixed $hiddenKey = null,
+        mixed $hiddenStart = null,
+        mixed $hiddenEnd = null,
+        mixed $dotKey = null,
+        mixed $dashKey = null,
+        mixed $escape = null,
+        mixed $encode = null,
+        mixed $onFail = null,
         ?array $overrides = [],
     ) {
         $this->setHidden($hidden);
@@ -205,26 +198,51 @@ class CpfFormatterOptions
         $this->setEncode($encode);
         $this->setOnFail($onFail);
 
+        $resolvedHiddenStart = $this->options['hiddenStart'];
+        $resolvedHiddenEnd = $this->options['hiddenEnd'];
+        $pendingOverrides = [];
+
         foreach (($overrides ?? []) as $override) {
             if ($override === null) {
                 continue;
             }
 
+            $values = [];
+
             if ($override instanceof CpfFormatterOptions) {
-                $this->set(...$override->getAll());
+                $values = $override->getAll();
             } elseif (is_array($override)) {
-                $this->set(
-                    hidden: $override['hidden'] ?? null,
-                    hiddenKey: $override['hiddenKey'] ?? null,
-                    hiddenStart: $override['hiddenStart'] ?? null,
-                    hiddenEnd: $override['hiddenEnd'] ?? null,
-                    dotKey: $override['dotKey'] ?? null,
-                    dashKey: $override['dashKey'] ?? null,
-                    escape: $override['escape'] ?? null,
-                    encode: $override['encode'] ?? null,
-                    onFail: $override['onFail'] ?? null,
-                );
+                $values = [
+                    'hidden' => $override['hidden'] ?? null,
+                    'hiddenKey' => $override['hiddenKey'] ?? null,
+                    'hiddenStart' => $override['hiddenStart'] ?? null,
+                    'hiddenEnd' => $override['hiddenEnd'] ?? null,
+                    'dotKey' => $override['dotKey'] ?? null,
+                    'dashKey' => $override['dashKey'] ?? null,
+                    'escape' => $override['escape'] ?? null,
+                    'encode' => $override['encode'] ?? null,
+                    'onFail' => $override['onFail'] ?? null,
+                ];
+            } else {
+                continue;
             }
+
+            if (($values['hiddenStart'] ?? null) !== null) {
+                $resolvedHiddenStart = $values['hiddenStart'];
+            }
+
+            if (($values['hiddenEnd'] ?? null) !== null) {
+                $resolvedHiddenEnd = $values['hiddenEnd'];
+            }
+
+            unset($values['hiddenStart'], $values['hiddenEnd']);
+            $pendingOverrides[] = $values;
+        }
+
+        $this->setHiddenRange($resolvedHiddenStart, $resolvedHiddenEnd);
+
+        foreach ($pendingOverrides as $values) {
+            $this->set(...$values);
         }
     }
 
@@ -303,9 +321,9 @@ class CpfFormatterOptions
      * `hiddenKey` character. The value is converted to a boolean, so truthy/falsy
      * values are handled appropriately.
      *
-     * @param bool|null $value
+     * @param mixed $value
      */
-    private function setHidden($value): void
+    private function setHidden(mixed $value): void
     {
         $actualHidden = $value ?? self::DEFAULT_HIDDEN;
         $actualHidden = (bool) $actualHidden;
@@ -328,13 +346,13 @@ class CpfFormatterOptions
      * `hidden` is `true` to mask digits in the range from `hiddenStart` to
      * `hiddenEnd` (inclusive).
      *
-     * @param string|null $value
+     * @param mixed $value
      *
      * @throws CpfFormatterOptionsTypeError If the value is not a string.
      * @throws CpfFormatterOptionsForbiddenKeyCharacterException If the value
      *   contains any disallowed key character.
      */
-    private function setHiddenKey($value): void
+    private function setHiddenKey(mixed $value): void
     {
         $actualHiddenKey = $value ?? self::DEFAULT_HIDDEN_KEY;
 
@@ -361,13 +379,13 @@ class CpfFormatterOptions
      * `hiddenKey` when `hidden` is `true`. The value is validated and will be
      * swapped with `hiddenEnd` if necessary to ensure `hiddenStart <= hiddenEnd`.
      *
-     * @param int|null $value
+     * @param mixed $value
      *
      * @throws CpfFormatterOptionsTypeError If the value is not an integer.
      * @throws CpfFormatterOptionsHiddenRangeInvalidException If `hiddenStart`
      *   or `hiddenEnd` are out of valid range.
      */
-    private function setHiddenStart($value): void
+    private function setHiddenStart(mixed $value): void
     {
         $this->setHiddenRange($value, $this->options['hiddenEnd']);
     }
@@ -390,13 +408,13 @@ class CpfFormatterOptions
      * swapped with `hiddenStart` if necessary to ensure `hiddenStart <=
      * hiddenEnd`.
      *
-     * @param int|null $value
+     * @param mixed $value
      *
      * @throws CpfFormatterOptionsTypeError If the value is not an integer.
      * @throws CpfFormatterOptionsHiddenRangeInvalidException If `hiddenStart`
      *   or `hiddenEnd` are out of valid range.
      */
-    private function setHiddenEnd($value): void
+    private function setHiddenEnd(mixed $value): void
     {
         $this->setHiddenRange($this->options['hiddenStart'], $value);
     }
@@ -416,13 +434,13 @@ class CpfFormatterOptions
      * the first groups of digits in the formatted CPF (e.g., `"."` in
      * `"123.456.789-10"`).
      *
-     * @param string|null $value
+     * @param mixed $value
      *
      * @throws CpfFormatterOptionsTypeError If the value is not a string.
      * @throws CpfFormatterOptionsForbiddenKeyCharacterException If the value
      *   contains any disallowed key character.
      */
-    private function setDotKey($value): void
+    private function setDotKey(mixed $value): void
     {
         $actualDotKey = $value ?? self::DEFAULT_DOT_KEY;
 
@@ -447,13 +465,13 @@ class CpfFormatterOptions
      * the check digits at the end in the formatted CPF (e.g., `"-"` in
      * `"123.456.789-10"`).
      *
-     * @param string|null $value
+     * @param mixed $value
      *
      * @throws CpfFormatterOptionsTypeError If the value is not a string.
      * @throws CpfFormatterOptionsForbiddenKeyCharacterException If the value
      *   contains any disallowed key character.
      */
-    private function setDashKey($value): void
+    private function setDashKey(mixed $value): void
     {
         $actualDashKey = $value ?? self::DEFAULT_DASH_KEY;
 
@@ -481,9 +499,9 @@ class CpfFormatterOptions
      * characters or when displaying CPF in HTML. The value is converted to a
      * boolean, so truthy/falsy values are handled appropriately.
      *
-     * @param bool|null $value
+     * @param mixed $value
      */
-    private function setEscape($value): void
+    private function setEscape(mixed $value): void
     {
         $actualEscape = $value ?? self::DEFAULT_ESCAPE;
         $actualEscape = (bool) $actualEscape;
@@ -507,9 +525,9 @@ class CpfFormatterOptions
      * parameters or path segments. The value is converted to a boolean, so
      * truthy/falsy values are handled appropriately.
      *
-     * @param bool|null $value
+     * @param mixed $value
      */
-    private function setEncode($value): void
+    private function setEncode(mixed $value): void
     {
         $actualEncode = $value ?? self::DEFAULT_ENCODE;
         $actualEncode = (bool) $actualEncode;
@@ -536,11 +554,11 @@ class CpfFormatterOptions
      * It receives the input value and an exception object, and should return a
      * string to use as the fallback output.
      *
-     * @param (Closure(mixed, CpfFormatterException): string)|null $value
+     * @param mixed $value
      *
      * @throws CpfFormatterOptionsTypeError If the value is not a Closure.
      */
-    private function setOnFail($value): void
+    private function setOnFail(mixed $value): void
     {
         $actualOnFail = $value ?? self::getDefaultOnFail();
 
@@ -557,14 +575,14 @@ class CpfFormatterOptions
      * used internally by the `hiddenStart` and `hiddenEnd` setters to maintain
      * consistency.
      *
-     * @param int|null $hiddenStart
-     * @param int|null $hiddenEnd
+     * @param mixed $hiddenStart
+     * @param mixed $hiddenEnd
      *
      * @throws CpfFormatterOptionsTypeError If either value is not an integer.
      * @throws CpfFormatterOptionsHiddenRangeInvalidException If `hiddenStart`
      *   or `hiddenEnd` are out of valid range.
      */
-    public function setHiddenRange($hiddenStart, $hiddenEnd): self
+    public function setHiddenRange(mixed $hiddenStart, mixed $hiddenEnd): self
     {
         $actualHiddenStart = $hiddenStart ?? self::DEFAULT_HIDDEN_START;
         $actualHiddenEnd = $hiddenEnd ?? self::DEFAULT_HIDDEN_END;
@@ -587,18 +605,22 @@ class CpfFormatterOptions
     /**
      * Sets multiple options at once. This method allows you to update multiple
      * options in a single call. Only the provided options are updated; options
-     * not included in the object retain their current values. You can pass either
-     * a partial options array or another `CpfFormatterOptions` instance.
+     * not included in the object retain their current values.
      *
-     * @param ?bool $hidden
-     * @param ?string $hiddenKey
-     * @param ?int $hiddenStart
-     * @param ?int $hiddenEnd
-     * @param ?string $dotKey
-     * @param ?string $dashKey
-     * @param ?bool $escape
-     * @param ?bool $encode
-     * @param ?Closure(mixed, CpfFormatterException): string $onFail
+     * Pass values as named parameters. To apply an associative array, unpack it
+     * as named arguments (`$options->set(...$values)`); to copy from another
+     * `CpfFormatterOptions` instance, unpack its `getAll()` result
+     * (`$options->set(...$other->getAll())`).
+     *
+     * @param mixed $hidden
+     * @param mixed $hiddenKey
+     * @param mixed $hiddenStart
+     * @param mixed $hiddenEnd
+     * @param mixed $dotKey
+     * @param mixed $dashKey
+     * @param mixed $escape
+     * @param mixed $encode
+     * @param mixed $onFail
      *
      * @throws CpfFormatterOptionsTypeError If any option has an invalid type.
      * @throws CpfFormatterOptionsHiddenRangeInvalidException If `hiddenStart`
@@ -608,15 +630,15 @@ class CpfFormatterOptions
      *   character.
      */
     public function set(
-        $hidden = null,
-        $hiddenKey = null,
-        $hiddenStart = null,
-        $hiddenEnd = null,
-        $dotKey = null,
-        $dashKey = null,
-        $escape = null,
-        $encode = null,
-        $onFail = null,
+        mixed $hidden = null,
+        mixed $hiddenKey = null,
+        mixed $hiddenStart = null,
+        mixed $hiddenEnd = null,
+        mixed $dotKey = null,
+        mixed $dashKey = null,
+        mixed $escape = null,
+        mixed $encode = null,
+        mixed $onFail = null,
     ): self {
         $this->setHidden($hidden ?? $this->getHidden());
         $this->setHiddenKey($hiddenKey ?? $this->getHiddenKey());
@@ -634,6 +656,8 @@ class CpfFormatterOptions
      * Throws if the given value is not a string.
      *
      * @param 'hiddenKey'|'dotKey'|'dashKey' $optionName
+     *
+     * @phpstan-assert string $value
      *
      * @throws CpfFormatterOptionsTypeError If the option value is not a string.
      */
@@ -672,6 +696,8 @@ class CpfFormatterOptions
      *
      * @param 'hiddenStart'|'hiddenEnd' $optionName
      *
+     * @phpstan-assert int $value
+     *
      * @throws CpfFormatterOptionsTypeError If the option value is not an integer.
      */
     private function assertIsInt(string $optionName, mixed $value): void
@@ -705,6 +731,8 @@ class CpfFormatterOptions
      * Throws if the given value is not a Closure.
      *
      * @param 'onFail' $optionName
+     *
+     * @phpstan-assert Closure $value
      *
      * @throws CpfFormatterOptionsTypeError If the option value is not a Closure.
      */

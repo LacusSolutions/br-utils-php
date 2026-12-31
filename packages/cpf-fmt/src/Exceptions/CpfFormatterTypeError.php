@@ -19,6 +19,14 @@ abstract class CpfFormatterTypeError extends TypeError
     public readonly string $actualType;
     public readonly string $expectedType;
 
+    /**
+     * Creates a new CPF formatter type error.
+     *
+     * @param mixed $actualInput The original value that failed validation; preserved as-is.
+     * @param string $actualType Human-readable description of the actual value type.
+     * @param string $expectedType Human-readable description of the expected type.
+     * @param string $message Full error message.
+     */
     public function __construct(
         mixed $actualInput,
         string $actualType,

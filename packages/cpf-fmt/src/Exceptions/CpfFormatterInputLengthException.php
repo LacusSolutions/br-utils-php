@@ -24,7 +24,10 @@ class CpfFormatterInputLengthException extends CpfFormatterException
     {
         $fmtActualInput = is_string($actualInput)
             ? "\"{$actualInput}\""
-            : json_encode($actualInput, JSON_THROW_ON_ERROR);
+            : (json_encode(
+                $actualInput,
+                JSON_INVALID_UTF8_SUBSTITUTE | JSON_PARTIAL_OUTPUT_ON_ERROR,
+            ) ?: 'Array');
         $fmtEvaluatedInput = $actualInput === $evaluatedInput
             ? (string) strlen($evaluatedInput)
             : strlen($evaluatedInput) . ' in "' . $evaluatedInput . '"';

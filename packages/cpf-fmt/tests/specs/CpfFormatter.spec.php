@@ -279,6 +279,21 @@ describe('CpfFormatter', function () {
                     expect($error->actualInput)->toBe($input);
                 }
             });
+
+            it('throws CpfFormatterInputTypeError for recursive arrays without exhausting memory', function () use (&$format) {
+                $input = [];
+                $input[] = &$input;
+
+                try {
+                    $format($input);
+
+                    expect(false)->toBeTrue('expected exception');
+                } catch (CpfFormatterInputTypeError $error) {
+                    expect($error->expectedType)->toBe('string or string[]');
+                    expect($error->actualType)->toBeString();
+                    expect(is_array($error->actualInput))->toBeTrue();
+                }
+            });
         });
 
         describe('when sanitized input length is not 11', function () use (&$format) {
@@ -310,8 +325,22 @@ describe('CpfFormatter', function () {
                 ];
 
                 foreach ($cases as [$input, $length]) {
-                    $format($input, onFail: $makeOnFail($length));
+                    $result = $format($input, onFail: $makeOnFail($length));
+
+                    expect($result)->toBe('ERROR: "' . $input . '"');
                 }
+            });
+
+            it('invokes onFail for array input containing malformed UTF-8', function () use (&$format) {
+                $input = ["12345\xFF"];
+
+                $result = $format($input, onFail: function (mixed $value, CpfFormatterInputLengthException $error) use ($input): string {
+                    expect($error->actualInput)->toBe($input);
+
+                    return 'INVALID';
+                });
+
+                expect($result)->toBe('INVALID');
             });
 
             it('passes the original array input to onFail', function () use (&$format) {
@@ -379,6 +408,23 @@ describe('CpfFormatter', function () {
 
                 expect($formatter->getOptions()->dotKey)->toBe(' ');
                 expect($formatter->getOptions()->hidden)->toBeFalse();
+            });
+
+            it('normalizes split hidden range overrides once across named and options arguments', function () {
+                $formatter = new CpfFormatter(hidden: true);
+
+                $splitOverrides = $formatter->format(
+                    '12345678910',
+                    hiddenEnd: 2,
+                    options: ['hiddenStart' => 6],
+                );
+                $singleSource = $formatter->format(
+                    '12345678910',
+                    options: ['hiddenStart' => 6, 'hiddenEnd' => 2],
+                );
+
+                expect($splitOverrides)->toBe('12*.***.*89-10');
+                expect($singleSource)->toBe('12*.***.*89-10');
             });
         });
 
