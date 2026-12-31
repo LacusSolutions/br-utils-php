@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Lacus\BrUtils\Cpf\Exceptions;
 
-use Lacus\BrUtils\Commons\TypeDescriber;
-
 /**
  * Error raised when a specific option in the formatter configuration has an
  * invalid type. The error message includes the option name, the actual input
@@ -20,7 +18,7 @@ class CpfFormatterOptionsTypeError extends CpfFormatterTypeError
      */
     public function __construct(string $optionName, mixed $actualInput, string $expectedType)
     {
-        $actualInputType = TypeDescriber::describe($actualInput);
+        $actualInputType = static::describeValueType($actualInput);
 
         parent::__construct(
             $actualInput,

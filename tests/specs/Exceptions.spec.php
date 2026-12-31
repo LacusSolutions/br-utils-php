@@ -112,6 +112,12 @@ describe('CpfFormatterInputTypeError', function () {
 
             expect($error->getName())->toBe('CpfFormatterInputTypeError');
         });
+
+        it('preserves scalar classification in large flat arrays', function () {
+            $error = new CpfFormatterInputTypeError(array_fill(0, 1024, 1), 'string or string[]');
+
+            expect($error->actualType)->toBe('number[]');
+        });
     });
 });
 
