@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Lacus\BrUtils\Cpf\Exceptions;
 
-use Lacus\Utils\TypeDescriber;
+use Lacus\BrUtils\Commons\TypeDescriber;
 
 /**
  * Error raised when the input provided to `CpfCheckDigits` is not of the

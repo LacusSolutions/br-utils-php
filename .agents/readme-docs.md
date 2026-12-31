@@ -17,7 +17,7 @@ Read the [README authoring guide](../docs/readme-authoring.md) before writing or
 ## Repository constraints
 
 - The root `README.md` at `php/README.md` documents `lacus/br-utils`. Edit it directly; there is no lint-staged sync between the root and a package subdirectory.
-- English `README.md` is the source of truth; every change must be mirrored in that package's `README.pt.md`, **except** the badges row and the `## PHP Support` section (English only).
+- English `README.md` is the source of truth; every change must be mirrored in that package's `README.pt.md`, **except** the badges row and the `## PHP Support` section (English only). The foundation `commons` package is English-only.
 - Package `CHANGELOG.md` files are edited manually. READMEs link to the changelog in the footer only; do not recap changelog content.
 - All paths are relative to the repo root.
 

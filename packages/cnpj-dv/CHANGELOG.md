@@ -1,6 +1,10 @@
 # lacus/cnpj-dv
 
-## 1.2.0
+## 2.0.0
+
+### BREAKING CHANGES
+
+- **Dependency rename** — Runtime dependency `lacus/utils` replaced with `lacus/br-utils-commons` (`^1.0`); update imports to `Lacus\BrUtils\Commons\`.
 
 ### Improvements
 

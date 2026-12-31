@@ -25,7 +25,7 @@ A PHP utility to calculate check digits on CPF (Brazilian Individual's Taxpayer 
 - ✅ **Lazy evaluation**: Check digits are calculated only when accessed (via properties)
 - ✅ **Caching**: Calculated values are cached for subsequent access
 - ✅ **Property-style API**: `first`, `second`, `both`, `cpf` (via magic `__get`)
-- ✅ **Minimal dependencies**: Only [`lacus/utils`](https://packagist.org/packages/lacus/utils)
+- ✅ **Minimal dependencies**: Only [`lacus/br-utils-commons`](https://packagist.org/packages/lacus/br-utils-commons)
 - ✅ **Error handling**: Specific types for type, length, and invalid CPF scenarios (`TypeError` vs `Exception` semantics)
 
 ## Installation

@@ -16,6 +16,11 @@ on:
         description: 'Maximum number of parallel jobs'
         required: false
         default: 4
+      use-local-packages:
+        type: boolean
+        description: 'Resolve internal dependencies from the local monorepo (for CI while a package is unpublished)'
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -51,6 +56,34 @@ jobs:
 
       - run: composer validate --strict
         working-directory: packages/${{ matrix.package }}
+
+      - name: Register local monorepo packages
+        if: ${{ inputs.use-local-packages }}
+        working-directory: packages/${{ matrix.package }}
+        env:
+          PACKAGE: ${{ matrix.package }}
+        run: |
+          set -euo pipefail
+
+          for package_dir in ../*/; do
+            package_dir="${package_dir%/}"
+            [ "$package_dir" != "../$PACKAGE" ] || continue
+
+            manifest="$package_dir/composer.json"
+            changelog="$package_dir/CHANGELOG.md"
+            [ -f "$manifest" ] || continue
+
+            package_name="$(jq -r '.name // empty' "$manifest")"
+            [ -n "$package_name" ] || continue
+
+            version="$(grep -m1 -oE '^## [0-9]+\.[0-9]+\.[0-9]+' "$changelog" 2>/dev/null | awk '{print $2}' || true)"
+            version="${version:-1.0.0}"
+            repo_key="$(basename "$package_dir")"
+            composer config "repositories.${repo_key}" \
+              "$(jq -nc --arg url "$package_dir" --arg name "$package_name" --arg version "$version" \
+                '{type: "path", url: $url, canonical: false, options: {versions: {($name): $version}}}')"
+          done
+
       - run: composer install --no-interaction --no-progress --optimize-autoloader --prefer-dist
         working-directory: packages/${{ matrix.package }}
 

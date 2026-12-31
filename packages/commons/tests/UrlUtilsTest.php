@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Lacus\Utils\Tests;
+namespace Lacus\BrUtils\Tests\Commons;
 
-use Lacus\Utils\UrlUtils;
+use Lacus\BrUtils\Commons\UrlUtils;
 use PHPUnit\Framework\TestCase;
 
 final class UrlUtilsTest extends TestCase

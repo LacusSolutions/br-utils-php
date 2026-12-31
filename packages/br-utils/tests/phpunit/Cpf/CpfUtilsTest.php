@@ -6,7 +6,6 @@ namespace Lacus\BrUtils\Tests\Legacy\Cpf;
 
 use Closure;
 use Lacus\BrUtils\Cpf\CpfUtils;
-use Lacus\CpfUtils\Tests\CpfUtilsTestCases;
 use PHPUnit\Framework\TestCase;
 
 class CpfUtilsTest extends TestCase

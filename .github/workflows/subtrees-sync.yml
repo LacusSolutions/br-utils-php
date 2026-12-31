@@ -41,10 +41,17 @@ jobs:
             branch="$package_name/main"
             PACKAGES+=("{\"name\":\"$package_name\",\"prefix\":\"$package_prefix\",\"repo\":\"$repo_url\",\"branch\":\"$branch\",\"type\":\"$target_type\"}")
 
-            # Subtree on another repository
+            # Subtree on another repository.
+            # The standalone repo is named after the Composer package (without
+            # vendor prefix), which can differ from the package folder name.
             package_prefix="$PACKAGES_DIR/$package_name"
             target_type="repository"
-            repo_url="git@github.com:${GITHUB_REPOSITORY}_$package_name.git"
+            composer_name=$(jq -r '.name // empty' "$package_prefix/composer.json" 2>/dev/null || true)
+            package_slug="${composer_name#*/}"
+            if [[ -z "$package_slug" ]]; then
+              package_slug="$package_name"
+            fi
+            repo_url="git@github.com:${GITHUB_REPOSITORY}_${package_slug}.git"
             branch="main"
             PACKAGES+=("{\"name\":\"$package_name\",\"prefix\":\"$package_prefix\",\"repo\":\"$repo_url\",\"branch\":\"$branch\",\"type\":\"$target_type\"}")
           done

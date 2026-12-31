@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Lacus\Utils;
+namespace Lacus\BrUtils\Commons;
 
 /**
  * Describes the type of a value for error messages (mirrors JS describeType).

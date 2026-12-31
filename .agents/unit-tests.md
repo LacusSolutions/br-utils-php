@@ -22,8 +22,8 @@ The PHP monorepo is mid-migration. Use the runner that matches the package gener
 
 | Generation | Runner | Applies to |
 |------------|--------|------------|
-| **v2** | **Pest 3** | All CNPJ packages, `cpf-dv`, `utils` |
-| **v1 (legacy)** | **PHPUnit 10** | `cpf-fmt`, `cpf-gen`, `cpf-val`, `cpf-utils`, `br-utils` (main) |
+| **v2** | **Pest 3** | All CNPJ packages, `cpf-dv` |
+| **v1 (legacy)** | **PHPUnit 10** | `cpf-fmt`, `cpf-gen`, `cpf-val`, `cpf-utils`, `br-utils` (main), `commons` (foundation) |
 
 When migrating a CPF package to v2, switch from PHPUnit to Pest and follow the CNPJ test structure as the canonical reference.
 
@@ -77,7 +77,7 @@ Before applying this harness, check whether the target package defines `packages
 
 | Archetype | Examples | Typical test files |
 |-----------|----------|-------------------|
-| **Foundation** | `utils` | One `*.spec.php` per `src/` class |
+| **Foundation** | `commons` | One `*Test.php` per `src/` class |
 | **Single-purpose (v2)** | `cnpj-fmt`, `cnpj-val`, `cnpj-gen`, `cpf-dv` | Main class spec, options spec, exceptions spec, helper spec |
 | **Single-purpose (v1)** | `cpf-fmt`, `cpf-val`, `cpf-gen` | `*ClassTest.php`, `*FunctionTest.php`, shared trait |
 | **Aggregator** | `cnpj-utils`, `cpf-utils`, `br-utils` | Aggregator class spec; re-uses leaf package test traits |
@@ -179,7 +179,7 @@ For packages still on PHPUnit, follow existing test files in `packages/cpf-fmt/t
 
 ### External API tests
 
-`cpf-gen` and `br-utils` call a remote validation API in some tests. These require `.env.test` with `API_URL` and `API_TOKEN`. Do not add new external API test dependencies without developer approval.
+Do not add new external API test dependencies without developer approval.
 
 ---
 
@@ -193,6 +193,7 @@ From the repo root:
 | Single CNPJ package | `composer run test:cnpj-fmt` (or `cnpj-gen`, `cnpj-val`, `cnpj-utils`) |
 | Single CPF package | `composer run test:cpf-fmt` (or `cpf-gen`, `cpf-val`, `cpf-utils`) |
 | `br-utils` | `composer run test:br-utils` |
+| `commons` (foundation) | `composer run test:commons` |
 | By role | `composer run test:formatters`, `test:generators`, `test:validators`, `test:utils` |
 | By domain | `composer run test:cnpj`, `test:cpf` |
 

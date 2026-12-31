@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Lacus\CpfGen\Tests;
 
 use InvalidArgumentException;
-use Lacus\CpfGen\Tests\Utils\ExternalCpfValidator;
+use Lacus\CpfGen\Tests\Utils\CpfValidator;
 
 trait CpfGeneratorTestCases
 {
-    use ExternalCpfValidator;
+    use CpfValidator;
 
     abstract protected function generate(
         ?bool $format = null,
@@ -25,7 +25,7 @@ trait CpfGeneratorTestCases
             $this->assertEquals(
                 11,
                 $cpfSize,
-                "Input: {$cpf}, Expected: 11, Result: {$cpfSize}"
+                "Input: {$cpf}, Expected: 11, Result: {$cpfSize}",
             );
         }
     }
@@ -39,7 +39,7 @@ trait CpfGeneratorTestCases
             $this->assertEquals(
                 14,
                 $cpfSize,
-                "Input: {$cpf}, Expected: 14, Result: {$cpfSize}"
+                "Input: {$cpf}, Expected: 14, Result: {$cpfSize}",
             );
         }
     }

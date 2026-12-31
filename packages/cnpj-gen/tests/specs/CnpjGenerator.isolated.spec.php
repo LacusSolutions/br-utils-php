@@ -7,7 +7,7 @@ namespace Lacus\BrUtils\Tests\Cnpj;
 use Lacus\BrUtils\Cnpj\CnpjGenerator;
 use Lacus\BrUtils\Cnpj\CnpjGeneratorOptions;
 use Lacus\BrUtils\Cnpj\Enums\CnpjType;
-use Lacus\Utils\SequenceGenerator;
+use Lacus\BrUtils\Commons\SequenceGenerator;
 use Mockery;
 use Mockery\CompositeExpectation;
 use RuntimeException;

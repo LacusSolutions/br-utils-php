@@ -71,7 +71,7 @@ php run lint                  # Apply fixes, then run static analysis
 php run lint:format           # Apply php-cs-fixer to all packages
 php run lint:check            # Run PHPStan on all packages
 php run deps                  # Internal lacus/* dependency graph
-php run deps -r utils         # Packages that depend on utils
+php run deps -r commons       # Packages that depend on br-utils-commons
 php run deps cnpj-utils       # Dependencies of one package
 ```
 
@@ -137,8 +137,8 @@ Configured in [`.captainhook.config.json`](.captainhook.config.json):
 
 ```text
 (root)                         # Subrepo root — run all dev commands from here
-├── packages/                  # 13 independent Composer packages
-│   ├── utils/                 # Shared foundation
+├── packages/                  # 12 independent Composer packages
+│   ├── commons/               # Shared foundation (lacus/br-utils-commons)
 │   ├── cpf-dv/, cpf-fmt/, cpf-gen/, cpf-val/, cpf-utils/
 │   ├── cnpj-dv/, cnpj-fmt/, cnpj-gen/, cnpj-val/, cnpj-utils/
 │   └── br-utils/              # Top-level CPF + CNPJ aggregator
@@ -215,13 +215,14 @@ php run deps -r <pkg>
 
 ### 4. Commit Your Changes
 
-Use [conventional commits](https://www.conventionalcommits.org/). When a change touches a single package, use the package folder name as the scope:
+Use [conventional commits](https://www.conventionalcommits.org/). When a change touches a single package, use the package folder name as the scope. The foundation package is the exception: its folder is `commons`, but its scope is `br-utils-commons`:
 
 ```bash
 git commit -m "feat(cnpj-fmt): add alphanumeric mask option"
 git commit -m "fix(cpf-val): reject empty input"
 git commit -m "docs(br-utils): update README examples"
 git commit -m "test(cnpj-gen): cover edge case for check digits"
+git commit -m "feat(br-utils-commons): add helper"
 ```
 
 Run `composer run commit` to prepare an interactive commit message.
@@ -242,8 +243,8 @@ The monorepo is mid-migration between two runners:
 
 | Generation | Runner | Packages |
 |------------|--------|----------|
-| **v2** | Pest 3 | All `cnpj-*`, `cpf-dv`, `utils` |
-| **v1 (legacy)** | PHPUnit 10 | `cpf-fmt`, `cpf-gen`, `cpf-val`, `cpf-utils`, `br-utils` |
+| **v2** | Pest 3 | All `cnpj-*`, `cpf-dv` |
+| **v1 (legacy)** | PHPUnit 10 | `cpf-fmt`, `cpf-gen`, `cpf-val`, `cpf-utils`, `br-utils`, `commons` (foundation) |
 
 **v2 (Pest):** tests live in `tests/specs/` with a `.spec.php` suffix (e.g. `CnpjFormatter.spec.php`). Config: `.pest.config.xml`.
 

@@ -9,7 +9,7 @@ use Lacus\BrUtils\Cnpj\Exceptions\CnpjCheckDigitsException;
 use Lacus\BrUtils\Cnpj\Exceptions\CnpjGeneratorOptionPrefixInvalidException;
 use Lacus\BrUtils\Cnpj\Exceptions\CnpjGeneratorOptionsTypeError;
 use Lacus\BrUtils\Cnpj\Exceptions\CnpjGeneratorOptionTypeInvalidException;
-use Lacus\Utils\SequenceGenerator;
+use Lacus\BrUtils\Commons\SequenceGenerator;
 
 /**
  * Generator for CNPJ (Cadastro Nacional da Pessoa Jurídica) identifiers. Builds

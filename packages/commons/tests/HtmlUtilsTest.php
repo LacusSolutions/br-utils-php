@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace Lacus\Utils\Tests;
+namespace Lacus\BrUtils\Tests\Commons;
 
-use Lacus\Utils\HtmlUtils;
+use Lacus\BrUtils\Commons\HtmlUtils;
 use PHPUnit\Framework\TestCase;
 
 final class HtmlUtilsTest extends TestCase

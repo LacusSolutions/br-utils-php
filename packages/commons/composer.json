@@ -1,7 +1,7 @@
 {
-  "name": "lacus/utils",
+  "name": "lacus/br-utils-commons",
   "type": "library",
-  "description": "Reusable utilities library for Lacus Solutions' packages (type description, HTML escaping, random sequences)",
+  "description": "Shared foundation utilities for Lacus BR Utils packages (type description, HTML escaping, URI encoding, random sequences)",
   "license": "MIT",
   "authors": [
     {
@@ -11,6 +11,8 @@
     }
   ],
   "keywords": [
+    "br-utils",
+    "commons",
     "utils",
     "utilities",
     "type",
@@ -32,8 +34,8 @@
       "@lint:format --dry-run",
       "@lint:check --dry-run"
     ],
-    "lint:format": "@php ../../run lint:format utils",
-    "lint:check": "@php ../../run lint:check utils",
+    "lint:format": "@php ../../run lint:format commons",
+    "lint:check": "@php ../../run lint:check commons",
     "test": "phpunit",
     "test:watch": "phpunit-watcher watch",
     "test-coverage": "phpunit --coverage-html coverage"
@@ -42,7 +44,7 @@
     "sort-packages": true
   },
   "require": {
-    "php": ">=8.1"
+    "php": "^8.2"
   },
   "require-dev": {
     "phpunit/phpunit": "^10.5",
@@ -50,12 +52,12 @@
   },
   "autoload": {
     "psr-4": {
-      "Lacus\\Utils\\": "src/"
+      "Lacus\\BrUtils\\Commons\\": "src/"
     }
   },
   "autoload-dev": {
     "psr-4": {
-      "Lacus\\Utils\\Tests\\": "tests/"
+      "Lacus\\BrUtils\\Tests\\Commons\\": "tests/"
     }
   }
 }

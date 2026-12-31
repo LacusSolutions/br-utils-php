@@ -1,5 +1,11 @@
 # lacus/cpf-utils
 
+## 2.0.0
+
+### BREAKING CHANGES
+
+- **Dependencies** — Requires `lacus/cpf-fmt`, `lacus/cpf-gen`, and `lacus/cpf-val` `~2.0.0`.
+
 ## 1.1.1
 
 ### Patch Changes

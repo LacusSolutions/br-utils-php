@@ -1,5 +1,12 @@
 # lacus/cnpj-val
 
+## 3.0.0
+
+### BREAKING CHANGES
+
+- **Dependency rename** — Runtime dependency `lacus/utils` replaced with `lacus/br-utils-commons` (`^1.0`) and `SequenceType` moved to `Lacus\BrUtils\Commons\`; update imports.
+- **Dependency constraint** — Requires `lacus/cnpj-dv` `~2.0.0`.
+
 ## 2.0.1
 
 ### Patch Changes

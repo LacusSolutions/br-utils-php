@@ -1,5 +1,11 @@
 # lacus/cpf-val
 
+## 2.0.0
+
+### BREAKING CHANGES
+
+- **Dependencies** — Requires `lacus/cpf-gen` `~2.0.0`.
+
 ## 1.0.1
 
 ### Patch Changes

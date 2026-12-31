@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Lacus\CpfUtils\Tests;
 
 use Lacus\CpfFmt\Tests\CpfFormatterTestCases;
-use Lacus\CpfGen\Tests\CpfGeneratorTestCases;
+use Lacus\CpfUtils\Tests\Utils\CpfGeneratorTestCases;
 use Lacus\CpfVal\Tests\CpfValidatorTestCases;
 
 trait CpfUtilsTestCases

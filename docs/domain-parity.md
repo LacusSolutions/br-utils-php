@@ -12,7 +12,7 @@ CPF and CNPJ packages mirror each other, with a few intentional divergences and 
 | `cpf-val` | `cnpj-val` |
 | `cpf-utils` | `cnpj-utils` |
 
-`utils` and `br-utils` are shared/aggregate; no counterpart check needed.
+`commons` and `br-utils` are shared/aggregate; no counterpart check needed.
 
 ## Migration asymmetry (current state)
 

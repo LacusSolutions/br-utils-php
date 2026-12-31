@@ -25,21 +25,21 @@ jobs:
     with:
       packages: ${{ format('["{0}"]', inputs.package) }}
       php-versions: ${{ format('["{0}","{1}"]', vars.MIN_PHP_VERSION, vars.MAX_PHP_VERSION) }}
+      use-local-packages: false
 
   test:
     uses: ./.github/workflows/.test.yml
     with:
       packages: ${{ format('["{0}"]', inputs.package) }}
       php-versions: ${{ format('["{0}","{1}"]', vars.MIN_PHP_VERSION, vars.MAX_PHP_VERSION) }}
-      api-url: ${{ vars.BR_UTILS_API_URL }}
-    secrets:
-      api-token: ${{ secrets.BR_UTILS_API_TOKEN }}
+      use-local-packages: false
 
   prepare-release:
     name: Prepare Release Notes
     runs-on: ubuntu-latest
     outputs:
       package: ${{ steps.release.outputs.package }}
+      package_slug: ${{ steps.release.outputs.package_slug }}
       version: ${{ steps.release.outputs.version }}
       tag_name: ${{ steps.release.outputs.tag_name }}
       release_body: ${{ steps.release.outputs.release_body }}
@@ -73,9 +73,14 @@ jobs:
           BASENAME=$(basename "$OUTPUT_PATH" .md)
           VERSION="${BASENAME#*@}"
 
+          COMPOSER_NAME=$(jq -r '.name // empty' "packages/$PACKAGE_NAME/composer.json")
+          [[ "$COMPOSER_NAME" == */* ]] || { echo "❌ Invalid Composer package name: '$COMPOSER_NAME'"; exit 1; }
+          PACKAGE_SLUG="${COMPOSER_NAME#*/}"
+
           echo "package=$PACKAGE_NAME" >> "$GITHUB_OUTPUT"
+          echo "package_slug=$PACKAGE_SLUG" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          echo "tag_name=lacus/${PACKAGE_NAME}@${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag_name=${COMPOSER_NAME}@${VERSION}" >> "$GITHUB_OUTPUT"
           {
             echo 'release_body<<EOF'
             cat "$OUTPUT_PATH"
@@ -179,12 +184,13 @@ jobs:
       - env:
           TAG_NAME: ${{ needs.prepare-release.outputs.tag_name }}
           PACKAGE_NAME: ${{ needs.prepare-release.outputs.package }}
+          PACKAGE_SLUG: ${{ needs.prepare-release.outputs.package_slug }}
           PACKAGE_VERSION: ${{ needs.prepare-release.outputs.version }}
           COMMIT_SHA: ${{ needs.validate.outputs.commit_sha }}
         run: |
           set -euo pipefail
 
-          REMOTE_URL="git@github.com:LacusSolutions/br-utils-php_${PACKAGE_NAME}.git"
+          REMOTE_URL="git@github.com:LacusSolutions/br-utils-php_${PACKAGE_SLUG}.git"
 
           echo "---------------------------------------------"
           echo "🔄 Syncing tag to subtree repository"

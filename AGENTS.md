@@ -2,7 +2,7 @@
 
 This file is the **primary entry point** for AI agents working in the PHP subrepo. Read this file first. It provides baseline rules for every task and links to the specialized harnesses in [`.agents/`](.agents/) for task-specific instructions.
 
-**Reference standard:** `packages/utils` and `packages/cnpj-*` reflect the current v2 conventions. `packages/cpf-*` (except `cpf-dv`) still follow older v1 patterns (PHPUnit, legacy namespaces, `*Test.php` files) and are being migrated. Match `cnpj-*` for new or updated packages.
+**Reference standard:** `packages/commons` and `packages/cnpj-*` reflect the current v2 conventions. `packages/cpf-*` (except `cpf-dv`) still follow older v1 patterns (PHPUnit, legacy namespaces, `*Test.php` files) and are being migrated. Match `cnpj-*` for new or updated packages.
 
 ## Instruction precedence
 
@@ -34,11 +34,11 @@ See the [dependency policy](docs/dependencies.md) for the full policy (approval,
 
 ### Project structure
 
-The repository is a monorepo with 13 independent packages under `packages/*`. Source is shipped directly via PSR-4 autoload, with no build step and no `dist/` directory.
+The repository is a monorepo with 12 independent packages under `packages/*`. Source is shipped directly via PSR-4 autoload, with no build step and no `dist/` directory.
 
 ```
 packages/
-  utils/           # Shared helpers (foundation)
+  commons/         # Shared helpers (foundation, lacus/br-utils-commons)
   cpf-dv/          # CPF check digits
   cpf-fmt/         # CPF formatter
   cpf-gen/         # CPF generator
@@ -67,10 +67,10 @@ Prefer changing these only when necessary and in line with existing patterns. Do
 
 ### Package strategy
 
-Packages are split by domain (`utils`, `cpf-*`, `cnpj-*`, `br-utils`). Follow the existing dependency direction:
+Packages are split by domain (`commons`, `cpf-*`, `cnpj-*`, `br-utils`). Follow the existing dependency direction:
 
 ```
-utils → {cpf,cnpj}-dv → {cpf,cnpj}-{fmt,gen,val} → {cpf,cnpj}-utils → br-utils
+commons → {cpf,cnpj}-dv → {cpf,cnpj}-{fmt,gen,val} → {cpf,cnpj}-utils → br-utils
 ```
 
 Upstream packages must not import downstream ones.
@@ -97,7 +97,7 @@ See the [linting guide](docs/linting.md) for the full setup, shared script invoc
 
 ### Commit and standards
 
-**CaptainHook** (git hooks) and `ramsey/conventional-commits` enforce conventional commits on every commit. Commit messages must follow the conventional format. Use the package folder name as the scope when changes are isolated to one package: `<type>(<pkg-name>): <message>` (e.g. `fix(cnpj-val): correct check digit`).
+**CaptainHook** (git hooks) and `ramsey/conventional-commits` enforce conventional commits on every commit. Commit messages must follow the conventional format. Use the package folder name as the scope when changes are isolated to one package: `<type>(<pkg-name>): <message>` (e.g. `fix(cnpj-val): correct check digit`). Exception: the foundation package in `packages/commons` uses the scope `br-utils-commons` (`<type>(br-utils-commons): <message>`).
 
 ### CI
 
@@ -132,7 +132,7 @@ See [`.agents/phpdoc.md`](.agents/phpdoc.md) for conventions (class/method docs,
 
 ### Commit scope
 
-If a commit touches only one package directory (`packages/<pkg-name>/`), use the package folder name as the conventional commit scope: `<type>(<pkg-name>): <message>` (e.g. `docs(cnpj-fmt): update README`, `fix(cpf-val): handle null input`).
+If a commit touches only one package directory (`packages/<pkg-name>/`), use the package folder name as the conventional commit scope: `<type>(<pkg-name>): <message>` (e.g. `docs(cnpj-fmt): update README`, `fix(cpf-val): handle null input`). The foundation package is the exception: its folder is `commons` but its commit scope is `br-utils-commons` (e.g. `feat(br-utils-commons): add helper`).
 
 ### Changelog
 

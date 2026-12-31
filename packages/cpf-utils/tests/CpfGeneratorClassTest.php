@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Lacus\CpfUtils\Tests;
 
-use Lacus\CpfGen\Tests\CpfGeneratorTestCases;
 use Lacus\CpfUtils\CpfGenerator;
+use Lacus\CpfUtils\Tests\Utils\CpfGeneratorTestCases;
 use PHPUnit\Framework\TestCase;
 
 class CpfGeneratorClassTest extends TestCase

@@ -8,10 +8,10 @@ Dependencies in `br-utils-php` follow a strict policy: approval before adding ne
 - Follow the strict **dependency direction**: upstream packages must not depend on downstream ones:
 
 ```
-utils → {cpf,cnpj}-dv → {cpf,cnpj}-{fmt,gen,val} → {cpf,cnpj}-utils → br-utils
+commons → {cpf,cnpj}-dv → {cpf,cnpj}-{fmt,gen,val} → {cpf,cnpj}-utils → br-utils
 ```
 
-Reverse edges (e.g. `utils` importing from `cnpj-fmt`) are forbidden.
+Reverse edges (e.g. `commons` importing from `cnpj-fmt`) are forbidden.
 
 - Do not add per-package build, lint, or analysis tooling to `"require-dev"` of multiple packages individually. Shared dev tooling lives in the root `composer.json`.
 - Each package has its own `composer.json` and `vendor/`, and there is no hoisted workspace install. Internal dependencies must reference published Packagist versions, not path repositories.
@@ -42,8 +42,8 @@ php run deps -r
 # One package — its internal dependencies
 php run deps cnpj-utils
 
-# One package — packages that depend on it (e.g. before bumping utils)
-php run deps -r utils
+# One package — packages that depend on it (e.g. before bumping commons)
+php run deps -r commons
 
 # Include require-dev edges (marked [dev])
 php run deps --dev
@@ -64,22 +64,22 @@ Use **tilde notation** (`~X.Y.Z`) for BR Utils monorepo packages (`lacus/cpf-*`,
   "require": {
     "php": "^8.2",
     "lacus/cnpj-dv": "~1.1.0",
-    "lacus/utils": "^1.0"
+    "lacus/br-utils-commons": "^1.0"
   }
 }
 ```
 
 Tilde notation allows only patch-level updates within the pinned minor line (`~1.1.0` accepts `>=1.1.0 <1.2.0`). This prevents unexpected minor-version feature additions from propagating between BR Utils packages without explicit constraint bumps and changelog visibility.
 
-**Exception for `lacus/utils`:** Use **caret notation** (`^X.Y`). `lacus/utils` is a standalone foundation package (planned to detach from this monorepo) with its own release roadmap. BR Utils packages should accept minor-version updates from `lacus/utils` (bug fixes and new features alike) while still excluding major versions (`^1.0` accepts `>=1.0.0 <2.0.0`).
+**Exception for `lacus/br-utils-commons`:** Use **caret notation** (`^X.Y`). `lacus/br-utils-commons` is the shared foundation package with its own release roadmap. BR Utils packages should accept minor-version updates from `lacus/br-utils-commons` (bug fixes and new features alike) while still excluding major versions (`^1.0` accepts `>=1.0.0 <2.0.0`).
 
 When bumping a **tilde-constrained** internal dependency, specify the **full `X.Y.Z` version** based on the currently published release. Look up the latest tag with:
 
 ```bash
-cd php && git tag -l 'lacus/<pkg>@*' | sort -V | tail -n 1
+cd php && git tag -l "$(jq -r '.name' packages/<pkg>/composer.json)@*" | sort -V | tail -n 1
 ```
 
-Strip the `lacus/<pkg>@` prefix to get the bare SemVer (e.g. `1.1.0`), then write `~1.1.0`. For `lacus/utils`, bump the caret minor line instead (e.g. `^1.0` → `^1.1`) when a new minor release should be adopted.
+Tags use the package's Composer name (`lacus/<pkg>` for most packages, `lacus/br-utils-commons` for `commons`). Strip the `<composer-name>@` prefix to get the bare SemVer (e.g. `1.1.0`), then write `~1.1.0`. For `lacus/br-utils-commons`, bump the caret minor line instead (e.g. `^1.0` → `^1.1`) when a new minor release should be adopted.
 
 After editing any `composer.json` dependency field, install and regenerate the lockfile:
 
@@ -93,9 +93,9 @@ This updates `packages/<pkg>/composer.lock`. Commit the updated lockfile alongsi
 
 | Package | Allowed upstream deps |
 |---------|----------------------|
-| `utils` | (none, foundation) |
-| `{cpf,cnpj}-dv` | `lacus/utils` |
-| `{cpf,cnpj}-{fmt,gen,val}` | `lacus/utils`, same-domain `-dv` |
+| `commons` (`lacus/br-utils-commons`) | (none, foundation) |
+| `{cpf,cnpj}-dv` | `lacus/br-utils-commons` |
+| `{cpf,cnpj}-{fmt,gen,val}` | `lacus/br-utils-commons`, same-domain `-dv` |
 | `{cpf,cnpj}-utils` | all same-domain leaf packages |
 | `br-utils` | `lacus/cpf-utils`, `lacus/cnpj-utils` (and by extension all leaves) |
 
