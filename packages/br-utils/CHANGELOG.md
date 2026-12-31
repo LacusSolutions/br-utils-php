@@ -1,5 +1,11 @@
 # lacus/br-utils
 
+## 3.0.0
+
+### BREAKING CHANGES
+
+- **Dependencies** — Requires `lacus/cnpj-utils` `~3.0.0` and `lacus/cpf-utils` `~2.0.0`.
+
 ## 2.0.1
 
 ### Patch Changes
