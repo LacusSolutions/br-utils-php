@@ -171,6 +171,17 @@ describe('CpfFormatterOptions', function () {
         });
     });
 
+    describe('recursive option values', function () {
+        it('throws CpfFormatterOptionsTypeError promptly for self-referencing arrays', function () {
+            $cycle = [];
+            $cycle[0] = &$cycle;
+
+            expect(function () use ($cycle) {
+                new CpfFormatterOptions(hiddenKey: $cycle);
+            })->toThrow(CpfFormatterOptionsTypeError::class);
+        });
+    });
+
     describe('`hidden` property', function () use ($defaultParameters) {
         describe('when setting to a boolean value', function () {
             it('sets `hidden` to `true`', function () {

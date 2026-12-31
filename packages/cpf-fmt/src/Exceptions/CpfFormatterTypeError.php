@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Lacus\BrUtils\Cpf\Exceptions;
 
+use Lacus\BrUtils\Commons\TypeDescriber;
 use ReflectionClass;
 use TypeError;
 
@@ -15,6 +16,16 @@ use TypeError;
  */
 abstract class CpfFormatterTypeError extends TypeError
 {
+    /**
+     * Maximum array nesting depth used while describing the offending value type.
+     */
+    private const MAX_DESCRIBE_DEPTH = 8;
+
+    /**
+     * Maximum number of arrays visited while describing the offending value type.
+     */
+    private const MAX_DESCRIBE_NODES = 1024;
+
     public readonly mixed $actualInput;
     public readonly string $actualType;
     public readonly string $expectedType;
@@ -47,5 +58,63 @@ abstract class CpfFormatterTypeError extends TypeError
         $thisReflection = new ReflectionClass($this);
 
         return $thisReflection->getShortName();
+    }
+
+    /**
+     * Describes the type of an invalid value with bounded array traversal so
+     * recursive arrays cannot exhaust memory or stack. Scalar values always
+     * delegate to `TypeDescriber`, even after the array budget is exhausted.
+     *
+     * @param mixed $value
+     */
+    protected static function describeValueType(mixed $value): string
+    {
+        $budget = self::MAX_DESCRIBE_NODES;
+
+        return self::describeInput($value, false, 0, $budget);
+    }
+
+    /**
+     * Describes the input type with bounded array traversal.
+     *
+     * @param mixed $value
+     * @param bool $inArray
+     * @param int $depth
+     * @param int $budget Shared array traversal budget (decremented for each visited array)
+     */
+    private static function describeInput(mixed $value, bool $inArray, int $depth, int &$budget): string
+    {
+        if (!is_array($value)) {
+            return TypeDescriber::describe($value, $inArray);
+        }
+
+        if ($budget <= 0) {
+            return 'Array';
+        }
+
+        $budget--;
+
+        if ($value === []) {
+            return 'Array (empty)';
+        }
+
+        if ($depth >= self::MAX_DESCRIBE_DEPTH) {
+            return 'Array';
+        }
+
+        $types = [];
+
+        foreach ($value as $item) {
+            $types[] = self::describeInput($item, true, $depth + 1, $budget);
+        }
+
+        $types = array_values(array_unique($types));
+        sort($types);
+
+        if (count($types) === 1) {
+            return $types[0] . '[]';
+        }
+
+        return '(' . implode(' | ', $types) . ')[]';
     }
 }
