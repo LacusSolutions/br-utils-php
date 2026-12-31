@@ -4,7 +4,17 @@
 
 ### BREAKING CHANGES
 
-- **Dependencies** — Requires `lacus/cpf-gen` `~2.0.0`.
+- **Namespace migration** — Public API moved from `Lacus\CpfVal\` to `Lacus\BrUtils\Cpf\`; update `use` imports for `CpfValidator` and `cpf_val()`.
+- **Drop support to PHP v8.1** — Minimum version for the package is now **PHP 8.2** (`^8.2`).
+- **`CPF_LENGTH` constant** — Removed from `cpf-val.php`; use `CpfValidator::CPF_LENGTH` instead.
+- **`cpf_val()` / `isValid()` signatures** — Accept `string|list<string>` and throw `CpfValidatorInputTypeError` for invalid input types instead of a native `TypeError`; v1 accepted only a single `string`.
+- **Dependencies** — Requires `lacus/cpf-dv` `~2.0.0` and `lacus/br-utils-commons` `^1.0`; validation delegates to `CpfCheckDigits`, rejects repeated-digit sequences, and drops `lacus/cpf-gen`.
+
+### New features
+
+- **Exception hierarchy** — `CpfValidatorTypeError` (with `CpfValidatorInputTypeError`) and `CpfValidatorException` expose `getName()`.
+- **Array input** — `isValid()` and `cpf_val()` concatenate a `list<string>` before validation.
+- **`cpf_val()` reuse** — The `CpfValidator` instance is kept alive and reused across calls.
 
 ## 1.0.1
 
