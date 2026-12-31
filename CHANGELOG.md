@@ -1,5 +1,11 @@
 # lacus/cpf-fmt
 
+## 2.0.0
+
+### BREAKING CHANGES
+
+- **Release alignment** — Major version bump for the BR Utils `br-utils-commons` release.
+
 ## 1.0.0
 
 ### Stable v1 API
