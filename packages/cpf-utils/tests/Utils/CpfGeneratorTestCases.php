@@ -24,7 +24,7 @@ trait CpfGeneratorTestCases
             $this->assertEquals(
                 11,
                 $cpfSize,
-                "Input: {$cpf}, Expected: 11, Result: {$cpfSize}"
+                "Input: {$cpf}, Expected: 11, Result: {$cpfSize}",
             );
         }
     }
@@ -38,7 +38,7 @@ trait CpfGeneratorTestCases
             $this->assertEquals(
                 14,
                 $cpfSize,
-                "Input: {$cpf}, Expected: 14, Result: {$cpfSize}"
+                "Input: {$cpf}, Expected: 14, Result: {$cpfSize}",
             );
         }
     }
