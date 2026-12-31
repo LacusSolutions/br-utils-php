@@ -54,7 +54,7 @@
   "require": {
     "php": "^8.2",
     "lacus/br-utils-commons": "^1.0",
-    "lacus/cnpj-dv": "~1.1.0"
+    "lacus/cnpj-dv": "~2.0.0"
   },
   "require-dev": {
     "pestphp/pest": "^3.8"
