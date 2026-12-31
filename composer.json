@@ -70,7 +70,6 @@
     "psr-4": {
       "Lacus\\CpfUtils\\Tests\\": "tests/",
       "Lacus\\CpfFmt\\Tests\\": "vendor/lacus/cpf-fmt/tests/",
-      "Lacus\\CpfGen\\Tests\\Utils\\": "tests/Utils/",
       "Lacus\\CpfGen\\Tests\\": "vendor/lacus/cpf-gen/tests/",
       "Lacus\\CpfVal\\Tests\\": "vendor/lacus/cpf-val/tests/"
     }
