@@ -4,8 +4,9 @@
 
 ### 🎉 v2 at a glance 🎊
 
-- 🏗️ **Class-based API** — `CpfGenerator` holds default options and merges per-call overrides; `cpf_gen()` stays as the one-shot helper.
-- 🛡️ **Structured errors** — Typed `CpfGeneratorTypeError` and `CpfGeneratorException` hierarchies replace generic `InvalidArgumentException` flows.
+- **Class-based API** — `CpfGenerator` holds default options and merges per-call overrides; `cpf_gen()` stays as the one-shot helper.
+- **Structured errors** — Typed `CpfGeneratorTypeError` and `CpfGeneratorException` hierarchies replace generic `InvalidArgumentException` flows.
+- **Per-call options** — Constructors and `generate()` accept named options or a `CpfGeneratorOptions` instance, with invalid option types reported via `CpfGeneratorOptionsTypeError`.
 
 ### BREAKING CHANGES
 
@@ -14,10 +15,6 @@
 - **Generation engine** — Internal `CpfGeneratorVerifierDigit` removed; runtime requires `lacus/br-utils-commons` `^1.0` and `lacus/cpf-dv` `~2.0.0`, and check digits come from `CpfCheckDigits`.
 - **Options model** — `merge()`, `isFormatting()`, and `getPrefix()`/`setPrefix()` were replaced by property-based options (`format`, `prefix`), `overrides`, `set()`, and `getAll()`.
 - **Prefix validation** — Prefixes longer than 9 digits are truncated instead of throwing; zeroed base IDs and 9 repeated digits now throw `CpfGeneratorOptionPrefixInvalidException`.
-
-### New features
-
-- **Per-call options and structured option errors** — Constructors and `generate()` accept named options or a `CpfGeneratorOptions` instance, with invalid option types reported via `CpfGeneratorOptionsTypeError`.
 
 ## 1.0.0
 
