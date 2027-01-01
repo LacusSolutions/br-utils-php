@@ -214,7 +214,7 @@ describe('CpfGeneratorOptions', function () {
             it('throws `CpfGeneratorOptionsTypeError` with an object', function () {
                 $options = new CpfGeneratorOptions();
 
-                expect(function () use ($options) {
+                expect(function () use ($options): void {
                     $options->prefix = (object) ['not' => 'a string'];
                 })->toThrow(CpfGeneratorOptionsTypeError::class, 'CPF generator option "prefix" must be of type string. Got object.');
             });
@@ -222,7 +222,7 @@ describe('CpfGeneratorOptions', function () {
             it('throws `CpfGeneratorOptionsTypeError` with a number', function () {
                 $options = new CpfGeneratorOptions();
 
-                expect(function () use ($options) {
+                expect(function () use ($options): void {
                     $options->prefix = 123;
                 })->toThrow(CpfGeneratorOptionsTypeError::class, 'CPF generator option "prefix" must be of type string. Got integer number.');
             });
@@ -230,7 +230,7 @@ describe('CpfGeneratorOptions', function () {
             it('throws `CpfGeneratorOptionsTypeError` with a boolean', function () {
                 $options = new CpfGeneratorOptions();
 
-                expect(function () use ($options) {
+                expect(function () use ($options): void {
                     $options->prefix = true;
                 })->toThrow(CpfGeneratorOptionsTypeError::class, 'CPF generator option "prefix" must be of type string. Got boolean.');
             });
@@ -240,7 +240,7 @@ describe('CpfGeneratorOptions', function () {
             it('throws `CpfGeneratorOptionPrefixInvalidException` with base ID all zeros', function () {
                 $options = new CpfGeneratorOptions();
 
-                expect(function () use ($options) {
+                expect(function () use ($options): void {
                     $options->prefix = '000000000';
                 })->toThrow(CpfGeneratorOptionPrefixInvalidException::class, 'CPF generator option "prefix" with value "000000000" is invalid. Zeroed base ID is not eligible.');
             });
@@ -248,7 +248,7 @@ describe('CpfGeneratorOptions', function () {
             it('throws `CpfGeneratorOptionPrefixInvalidException` with repeated digits', function (string $prefix) {
                 $options = new CpfGeneratorOptions();
 
-                expect(function () use ($options, $prefix) {
+                expect(function () use ($options, $prefix): void {
                     $options->prefix = $prefix;
                 })->toThrow(CpfGeneratorOptionPrefixInvalidException::class, "CPF generator option \"prefix\" with value \"{$prefix}\" is invalid. Repeated digits are not considered valid.");
             })->with([
@@ -266,10 +266,21 @@ describe('CpfGeneratorOptions', function () {
             it('does not throw exception with fewer than 9 repeated digits', function () {
                 $options = new CpfGeneratorOptions();
 
-                expect(function () use ($options) {
+                expect(function () use ($options): void {
                     $options->prefix = '11111111';
                 })->not->toThrow(Throwable::class);
             });
+        });
+    });
+
+    describe('recursive option values', function () {
+        it('throws `CpfGeneratorOptionsTypeError` for self-referential prefix arrays', function () {
+            $prefix = [];
+            $prefix[0] = &$prefix;
+
+            expect(function () use ($prefix): void {
+                new CpfGeneratorOptions(prefix: $prefix);
+            })->toThrow(CpfGeneratorOptionsTypeError::class);
         });
     });
 

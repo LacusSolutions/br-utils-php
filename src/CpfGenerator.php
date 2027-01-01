@@ -40,8 +40,8 @@ class CpfGenerator
      * `CpfGeneratorOptions` instance is created from the named arguments.
      *
      * @param ?CpfGeneratorOptions $options
-     * @param ?bool $format
-     * @param ?string $prefix
+     * @param mixed $format
+     * @param mixed $prefix
      *
      * @throws CpfGeneratorOptionsTypeError If any option has an invalid type.
      * @throws CpfGeneratorOptionPrefixInvalidException If the `prefix` option
@@ -49,8 +49,8 @@ class CpfGenerator
      */
     public function __construct(
         ?CpfGeneratorOptions $options = null,
-        $format = null,
-        $prefix = null,
+        mixed $format = null,
+        mixed $prefix = null,
     ) {
         $this->options = $options instanceof CpfGeneratorOptions
             ? $options
@@ -85,8 +85,8 @@ class CpfGenerator
      * call only; the instance defaults are unchanged.
      *
      * @param ?CpfGeneratorOptions $options
-     * @param ?bool $format
-     * @param ?string $prefix
+     * @param mixed $format
+     * @param mixed $prefix
      *
      * @throws CpfGeneratorOptionsTypeError If any option has an invalid type.
      * @throws CpfGeneratorOptionPrefixInvalidException If the `prefix` option
@@ -94,8 +94,8 @@ class CpfGenerator
      */
     public function generate(
         ?CpfGeneratorOptions $options = null,
-        $format = null,
-        $prefix = null,
+        mixed $format = null,
+        mixed $prefix = null,
     ): string {
         $actualOptions = new CpfGeneratorOptions(
             ...$this->options->getAll(),

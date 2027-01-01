@@ -73,13 +73,13 @@ describe('CpfGenerator', function () {
 
         describe('when called with invalid options', function () {
             it('throws `CpfGeneratorOptionPrefixInvalidException` for invalid prefix', function () {
-                expect(function () {
+                expect(function (): void {
                     new CpfGenerator(prefix: '000000000');
                 })->toThrow(CpfGeneratorOptionPrefixInvalidException::class, 'CPF generator option "prefix" with value "000000000" is invalid. Zeroed base ID is not eligible.');
             });
 
             it('throws `CpfGeneratorOptionsTypeError` for non-string prefix', function () {
-                expect(function () {
+                expect(function (): void {
                     new CpfGenerator(prefix: 123);
                 })->toThrow(CpfGeneratorOptionsTypeError::class, 'CPF generator option "prefix" must be of type string. Got integer number.');
             });
@@ -87,26 +87,26 @@ describe('CpfGenerator', function () {
     });
 
     describe('`generate` method', function () use ($assertValidCpf) {
-        $generateWithNamedOptionsInConstructor = function ($format = null, $prefix = null): string {
+        $generateWithNamedOptionsInConstructor = function (mixed $format = null, mixed $prefix = null): string {
             $generator = new CpfGenerator(format: $format, prefix: $prefix);
 
             return $generator->generate();
         };
 
-        $generateWithCpfGeneratorOptionsInstanceInConstructor = function ($format = null, $prefix = null): string {
+        $generateWithCpfGeneratorOptionsInstanceInConstructor = function (mixed $format = null, mixed $prefix = null): string {
             $options = new CpfGeneratorOptions(format: $format, prefix: $prefix);
             $generator = new CpfGenerator($options);
 
             return $generator->generate();
         };
 
-        $generateWithNamedOptionsInMethod = function ($format = null, $prefix = null): string {
+        $generateWithNamedOptionsInMethod = function (mixed $format = null, mixed $prefix = null): string {
             $generator = new CpfGenerator();
 
             return $generator->generate(format: $format, prefix: $prefix);
         };
 
-        $generateWithCpfGeneratorOptionsInstanceInMethod = function ($format = null, $prefix = null): string {
+        $generateWithCpfGeneratorOptionsInstanceInMethod = function (mixed $format = null, mixed $prefix = null): string {
             $generator = new CpfGenerator();
             $options = new CpfGeneratorOptions(format: $format, prefix: $prefix);
 
@@ -307,5 +307,38 @@ describe('CpfGenerator', function () {
                 });
             });
         }
+    });
+
+    describe('when merging per-call options over instance defaults', function () {
+        it('preserves the configured prefix when only `format` is overridden', function () {
+            $generator = new CpfGenerator(prefix: '12345678', format: true);
+
+            $overridden = $generator->generate(format: false);
+            $defaults = $generator->generate();
+
+            expect($overridden)->toMatch('/^12345678\d{3}$/');
+            expect($defaults)->toMatch('/^123\.456\.78\d-\d{2}$/');
+        });
+
+        it('preserves the configured format when only `prefix` is overridden', function () {
+            $generator = new CpfGenerator(prefix: '12345678', format: true);
+
+            $overridden = $generator->generate(prefix: '11222333');
+            $defaults = $generator->generate();
+
+            expect($overridden)->toMatch('/^112\.223\.33\d-\d{2}$/');
+            expect($defaults)->toMatch('/^123\.456\.78\d-\d{2}$/');
+        });
+
+        it('retains instance defaults after a per-call `CpfGeneratorOptions` instance', function () {
+            $generator = new CpfGenerator(prefix: '12345678', format: true);
+            $options = new CpfGeneratorOptions(format: false, prefix: '12345678');
+
+            $overridden = $generator->generate($options);
+            $defaults = $generator->generate();
+
+            expect($overridden)->toMatch('/^12345678\d{3}$/');
+            expect($defaults)->toMatch('/^123\.456\.78\d-\d{2}$/');
+        });
     });
 });

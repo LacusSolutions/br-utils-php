@@ -50,8 +50,8 @@ describe('CpfGenerator - process isolation', function () {
 
         public function generate(
             ?CpfGeneratorOptions $options = null,
-            $format = null,
-            $prefix = null,
+            mixed $format = null,
+            mixed $prefix = null,
         ): string {
             $this->callsCount++;
             $this->callsArguments[] = func_get_args();

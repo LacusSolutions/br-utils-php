@@ -15,17 +15,17 @@ use Lacus\BrUtils\Cpf\Exceptions\CpfGeneratorOptionsTypeError;
  * `format: true` for `000.000.000-00` style output.
  *
  * @param ?CpfGeneratorOptions $options
- * @param ?bool $format
- * @param ?string $prefix
+ * @param mixed $format
+ * @param mixed $prefix
  *
  * @throws CpfGeneratorOptionsTypeError If any option has an invalid type.
  * @throws CpfGeneratorOptionPrefixInvalidException If the `prefix` option
  *   contains an invalid combination of digits.
  */
 function cpf_gen(
-    $options = null,
-    $format = null,
-    $prefix = null,
+    ?CpfGeneratorOptions $options = null,
+    mixed $format = null,
+    mixed $prefix = null,
 ): string {
     $generator = new CpfGenerator(
         $options,
