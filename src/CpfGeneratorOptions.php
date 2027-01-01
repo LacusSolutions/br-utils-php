@@ -7,6 +7,7 @@ namespace Lacus\BrUtils\Cpf;
 use InvalidArgumentException;
 use Lacus\BrUtils\Cpf\Exceptions\CpfGeneratorOptionPrefixInvalidException;
 use Lacus\BrUtils\Cpf\Exceptions\CpfGeneratorOptionsTypeError;
+use Throwable;
 
 /**
  * Class to store the options for the CPF generator. This class provides a
@@ -227,8 +228,16 @@ class CpfGeneratorOptions
         mixed $format = null,
         mixed $prefix = null,
     ): self {
-        $this->setFormat($format ?? $this->getFormat());
-        $this->setPrefix($prefix ?? $this->getPrefix());
+        $previousOptions = $this->options;
+
+        try {
+            $this->setFormat($format ?? $this->getFormat());
+            $this->setPrefix($prefix ?? $this->getPrefix());
+        } catch (Throwable $exception) {
+            $this->options = $previousOptions;
+
+            throw $exception;
+        }
 
         return $this;
     }

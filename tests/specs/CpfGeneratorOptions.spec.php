@@ -312,6 +312,19 @@ describe('CpfGeneratorOptions', function () {
 
             expect($options->set(format: true))->toBe($options);
         });
+
+        it('leaves all options unchanged when a rejected update throws', function () {
+            $options = new CpfGeneratorOptions(format: false, prefix: '12345678');
+
+            expect(function () use ($options): void {
+                $options->set(format: true, prefix: '000000000');
+            })->toThrow(CpfGeneratorOptionPrefixInvalidException::class);
+
+            expect($options->getAll())->toBe([
+                'format' => false,
+                'prefix' => '12345678',
+            ]);
+        });
     });
 
     describe('`getAll` method', function () {
