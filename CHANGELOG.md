@@ -5,7 +5,7 @@
 ### 🎉 v2 at a glance 🎊
 
 - **Class-based API** — `CpfGenerator` holds default options and merges per-call overrides; `cpf_gen()` stays as the one-shot helper.
-- **Structured errors** — Typed `CpfGeneratorTypeError` and `CpfGeneratorException` hierarchies replace generic `InvalidArgumentException` flows.
+- **Structured errors** — Typed `CpfGeneratorTypeError` and `CpfGeneratorException` hierarchies cover prefix validation and option-type errors; unknown option properties still throw `InvalidArgumentException`.
 - **Per-call options** — Constructors and `generate()` accept named options or a `CpfGeneratorOptions` instance, with invalid option types reported via `CpfGeneratorOptionsTypeError`.
 
 ### BREAKING CHANGES
