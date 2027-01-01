@@ -101,8 +101,8 @@ $generator->generate();                // volta ao padrão da instância
 
 | Parâmetro | Tipo | Padrão | Descrição |
 |-----------|------|--------|-----------|
-| `format` | `?bool` | `false` | Se `true`, retorna CPF formatado (`000.000.000-00`); caso contrário, retorna saída compacta de 11 caracteres |
-| `prefix` | `?string` | `''` | Base inicial para geração. Remove caracteres não numéricos e usa apenas os 9 primeiros dígitos (índices `0`-`8`); caracteres no índice `9+` são ignorados |
+| `format` | `?bool` | `false` | Se `true`, retorna CPF formatado (`000.000.000-00`); caso contrário, retorna saída compacta de 11 caracteres. Aplicam-se as regras de coerção booleana do PHP: a string não vazia `'false'` ativa a formatação; passe o booleano `false` para saída compacta |
+| `prefix` | `?string` | `''` | Base inicial para geração. Remove primeiro os caracteres não numéricos e usa apenas os 9 primeiros dígitos sanitizados; dígitos sanitizados extras são ignorados |
 
 Regras de validação do `prefix`:
 
@@ -164,6 +164,8 @@ try {
 - **`cpf_gen()`**: Atalho de conveniência para uso pontual
 - **`CpfGeneratorOptions::CPF_LENGTH`**: `11`
 - **`CpfGeneratorOptions::CPF_PREFIX_MAX_LENGTH`**: `9`
+- **`CpfGeneratorOptions::DEFAULT_FORMAT`**: `false` — valor padrão de `format`
+- **`CpfGeneratorOptions::DEFAULT_PREFIX`**: `''` — valor padrão de `prefix`
 - **Exceções**: `CpfGeneratorTypeError`, `CpfGeneratorException`, `CpfGeneratorOptionsTypeError`, `CpfGeneratorOptionPrefixInvalidException`
 
 ## Contribuição e suporte

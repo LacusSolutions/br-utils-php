@@ -114,8 +114,8 @@ $generator->generate();                // formatted again (instance defaults pre
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `format` | `?bool` | `false` | When `true`, returns formatted CPF (`000.000.000-00`); otherwise returns compact 11-character output |
-| `prefix` | `?string` | `''` | Base seed for generation. Non-numeric chars are stripped and only the first 9 digits (indexes `0`-`8`) are used; characters at index `9+` are ignored |
+| `format` | `?bool` | `false` | When `true`, returns formatted CPF (`000.000.000-00`); otherwise returns compact 11-character output. PHP boolean coercion applies: the nonempty string `'false'` enables formatting; pass the boolean `false` for compact output |
+| `prefix` | `?string` | `''` | Base seed for generation. Non-numeric chars are stripped first, then only the first 9 sanitized digits are used; any extra sanitized digits are ignored |
 
 `prefix` validation rules:
 
@@ -177,6 +177,8 @@ try {
 - **`cpf_gen()`**: Convenience wrapper for one-shot usage
 - **`CpfGeneratorOptions::CPF_LENGTH`**: `11`
 - **`CpfGeneratorOptions::CPF_PREFIX_MAX_LENGTH`**: `9`
+- **`CpfGeneratorOptions::DEFAULT_FORMAT`**: `false` — default `format` value
+- **`CpfGeneratorOptions::DEFAULT_PREFIX`**: `''` — default `prefix` value
 - **Exceptions**: `CpfGeneratorTypeError`, `CpfGeneratorException`, `CpfGeneratorOptionsTypeError`, `CpfGeneratorOptionPrefixInvalidException`
 
 ## Contribution & Support
