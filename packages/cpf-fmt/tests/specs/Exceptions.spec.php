@@ -118,6 +118,21 @@ describe('CpfFormatterInputTypeError', function () {
 
             expect($error->actualType)->toBe('number[]');
         });
+
+        it('preserves scalar classification after the array budget is exhausted', function () {
+            $input = array_fill(0, 1023, []);
+            $input[] = 1;
+            $error = new CpfFormatterInputTypeError($input, 'string or string[]');
+
+            expect($error->actualType)->toBe('(Array (empty) | number)[]');
+        });
+
+        it('marks truncated wide nested arrays explicitly', function () {
+            $input = array_fill(0, 1023, array_fill(0, 40, 1));
+            $error = new CpfFormatterInputTypeError($input, 'string or string[]');
+
+            expect($error->actualType)->toContain('...');
+        });
     });
 });
 
