@@ -26,6 +26,12 @@ abstract class CpfFormatterTypeError extends TypeError
      */
     private const MAX_DESCRIBE_NODES = 1024;
 
+    /**
+     * Maximum number of array elements scanned while describing the offending
+     * value type.
+     */
+    private const MAX_SCAN_ELEMENTS = 2048;
+
     public readonly mixed $actualInput;
     public readonly string $actualType;
     public readonly string $expectedType;
@@ -70,8 +76,9 @@ abstract class CpfFormatterTypeError extends TypeError
     protected static function describeValueType(mixed $value): string
     {
         $budget = self::MAX_DESCRIBE_NODES;
+        $elementBudget = self::MAX_SCAN_ELEMENTS;
 
-        return self::describeInput($value, false, 0, $budget);
+        return self::describeInput($value, false, 0, $budget, $elementBudget);
     }
 
     /**
@@ -81,9 +88,15 @@ abstract class CpfFormatterTypeError extends TypeError
      * @param bool $inArray
      * @param int $depth
      * @param int $budget Shared array traversal budget (decremented for each visited array)
+     * @param int $elementBudget Shared element scan budget (decremented for each scanned array element)
      */
-    private static function describeInput(mixed $value, bool $inArray, int $depth, int &$budget): string
-    {
+    private static function describeInput(
+        mixed $value,
+        bool $inArray,
+        int $depth,
+        int &$budget,
+        int &$elementBudget,
+    ): string {
         if (!is_array($value)) {
             return TypeDescriber::describe($value, $inArray);
         }
@@ -105,7 +118,13 @@ abstract class CpfFormatterTypeError extends TypeError
         $types = [];
 
         foreach ($value as $item) {
-            $types[] = self::describeInput($item, true, $depth + 1, $budget);
+            if ($elementBudget <= 0) {
+                $types[] = '...';
+                break;
+            }
+
+            $elementBudget--;
+            $types[] = self::describeInput($item, true, $depth + 1, $budget, $elementBudget);
         }
 
         $types = array_values(array_unique($types));
