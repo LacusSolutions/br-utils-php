@@ -10,10 +10,10 @@
 
 ### BREAKING CHANGES
 
-- **Namespace migration** — Public API moved from `Lacus\CpfGen\` to `Lacus\BrUtils\Cpf\`; update `use` imports for `CpfGenerator`, `CpfGeneratorOptions`, and `cpf_gen()`.
-- **PHP version** — Minimum version raised to PHP `^8.2`.
+- **Namespace & PHP** — Public API moved from `Lacus\CpfGen\` to `Lacus\BrUtils\Cpf\`; update `use` imports, and minimum version is now PHP `^8.2`.
 - **Generation engine** — Internal `CpfGeneratorVerifierDigit` removed; runtime requires `lacus/br-utils-commons` `^1.0` and `lacus/cpf-dv` `~2.0.0`, and check digits come from `CpfCheckDigits`.
-- **Options model** — `merge()`, `isFormatting()`, and `getPrefix()`/`setPrefix()` were replaced by property-based options (`format`, `prefix`), `overrides`, `set()`, and `getAll()`.
+- **Options model** — `merge()`, `isFormatting()`, `setFormat()`, and `getPrefix()`/`setPrefix()` were replaced by property-based options (`format`, `prefix`), `overrides`, `set()`, and `getAll()`; the namespaced `CPF_LENGTH` constant moved to `CpfGeneratorOptions::CPF_LENGTH`.
+- **Call signatures** — `CpfGenerator`, `generate()`, and `cpf_gen()` now take `?CpfGeneratorOptions` first instead of positional `format`/`prefix`; use named arguments (e.g. `cpf_gen(format: true, prefix: '123')`).
 - **Prefix validation** — Prefixes longer than 9 digits are truncated instead of throwing; zeroed base IDs and 9 repeated digits now throw `CpfGeneratorOptionPrefixInvalidException`.
 
 ## 1.0.0
