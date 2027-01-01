@@ -64,20 +64,17 @@ class CpfGeneratorOptions
      * All options are optional and will default to their predefined values if not
      * provided.
      *
-     * @param ?bool $format
-     * @param ?string $prefix
-     * @param list<CpfGeneratorOptions|array{
-     *     format?: bool|null,
-     *     prefix?: string|null,
-     * }|null> $overrides
+     * @param mixed $format
+     * @param mixed $prefix
+     * @param list<CpfGeneratorOptions|array<string, mixed>|null>|null $overrides
      *
      * @throws CpfGeneratorOptionPrefixInvalidException If the `prefix` option
      *   contains an invalid combination of digits.
      * @throws CpfGeneratorOptionsTypeError If any option has an invalid type.
      */
     public function __construct(
-        $format = null,
-        $prefix = null,
+        mixed $format = null,
+        mixed $prefix = null,
         ?array $overrides = [],
     ) {
         $this->setFormat($format);
@@ -101,6 +98,8 @@ class CpfGeneratorOptions
 
     /**
      * Property-style access to the options.
+     *
+     * @throws InvalidArgumentException If the property name is unknown.
      */
     public function __get(string $name): mixed
     {
@@ -113,6 +112,11 @@ class CpfGeneratorOptions
 
     /**
      * Property-style mutation to the options.
+     *
+     * @throws InvalidArgumentException If the property name is unknown.
+     * @throws CpfGeneratorOptionsTypeError If the option value has an invalid type.
+     * @throws CpfGeneratorOptionPrefixInvalidException If the `prefix` option
+     *   contains an invalid combination of digits.
      */
     public function __set(string $name, mixed $value): void
     {
@@ -151,9 +155,9 @@ class CpfGeneratorOptions
      * (`000.000.000-00`). The value is converted to a boolean, so truthy/falsy
      * values are handled appropriately.
      *
-     * @param bool|null $value
+     * @param mixed $value
      */
-    private function setFormat($value): void
+    private function setFormat(mixed $value): void
     {
         $actualFormat = $value ?? self::DEFAULT_FORMAT;
         $actualFormat = (bool) $actualFormat;
@@ -184,13 +188,13 @@ class CpfGeneratorOptions
      * is longer than 9 digits, the extra digits are ignored, because a CPF
      * has 9 base digits followed by 2 calculated check digits.
      *
-     * @param string|null $value
+     * @param mixed $value
      *
      * @throws CpfGeneratorOptionsTypeError If the value is not a string.
      * @throws CpfGeneratorOptionPrefixInvalidException If the `prefix` option
      *   contains an invalid combination of digits.
      */
-    private function setPrefix($value): void
+    private function setPrefix(mixed $value): void
     {
         $actualPrefix = $value ?? self::DEFAULT_PREFIX;
 
@@ -212,16 +216,16 @@ class CpfGeneratorOptions
      * updated; options not included in the object or set to `null` retain their
      * current values.
      *
-     * @param ?bool $format
-     * @param ?string $prefix
+     * @param mixed $format
+     * @param mixed $prefix
      *
      * @throws CpfGeneratorOptionPrefixInvalidException If the `prefix` option
      *   contains an invalid combination of digits.
      * @throws CpfGeneratorOptionsTypeError If any option has an invalid type.
      */
     public function set(
-        $format = null,
-        $prefix = null,
+        mixed $format = null,
+        mixed $prefix = null,
     ): self {
         $this->setFormat($format ?? $this->getFormat());
         $this->setPrefix($prefix ?? $this->getPrefix());
@@ -233,6 +237,8 @@ class CpfGeneratorOptions
      * Throws if the given value is not a string.
      *
      * @param 'prefix' $optionName
+     *
+     * @phpstan-assert string $value
      *
      * @throws CpfGeneratorOptionsTypeError If the option value is not a string.
      */

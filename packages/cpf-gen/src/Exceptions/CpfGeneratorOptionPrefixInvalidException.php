@@ -14,6 +14,12 @@ class CpfGeneratorOptionPrefixInvalidException extends CpfGeneratorException
     public readonly string $actualInput;
     public readonly string $reason;
 
+    /**
+     * Creates a new CPF generator prefix validation exception.
+     *
+     * @param string $actualInput The sanitized prefix value that failed validation.
+     * @param string $reason Human-readable explanation of why the prefix is invalid.
+     */
     public function __construct(string $actualInput, string $reason)
     {
         parent::__construct("CPF generator option \"prefix\" with value \"{$actualInput}\" is invalid. {$reason}");
