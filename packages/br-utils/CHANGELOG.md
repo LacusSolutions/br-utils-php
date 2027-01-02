@@ -4,9 +4,8 @@
 
 ### 🎉 v3 at a glance 🎊
 
-- 🆕 **CPF v2 API** — `lacus/cpf-utils` `~2.0.0` and its bundled `lacus/cpf-fmt`, `lacus/cpf-gen`, and `lacus/cpf-val` v2 packages are now used; CPF resources come from those packages under `Lacus\BrUtils\Cpf\`.
-- ⚙️ **CPF options objects** — CPF formatter and generator options accept `CpfFormatterOptions` / `CpfGeneratorOptions` instances or named option arrays, with per-call overrides.
-- 🛡️ **Structured CPF errors** — Typed `TypeError` / `Exception` hierarchies from the bundled CPF packages replace `InvalidArgumentException`.
+- 🆕 **CPF v2 API** — `lacus/cpf-utils` `~2.0.0` and bundled `lacus/cpf-fmt`, `lacus/cpf-gen`, and `lacus/cpf-val` v2 supply all CPF resources under `Lacus\BrUtils\Cpf\`, including array input, the `encode` option, and reusable `cpf_val()` validation.
+- 🛡️ **Structured CPF errors** — Typed `TypeError` / `Exception` hierarchies from the bundled CPF packages propagate through `$utils->cpf` and replace `InvalidArgumentException`.
 
 ### BREAKING CHANGES
 
@@ -18,10 +17,7 @@
 
 ### New features
 
-- **CPF options objects** — Pass `CpfFormatterOptions` / `CpfGeneratorOptions` instances or arrays to `BrUtils(cpf: [...])`, `CpfUtils`, or per-call methods; options instances are stored by reference.
-- **CPF array input** — `$utils->cpf->format()` and `->isValid()` concatenate a `list<string>`.
-- **URL encoding** — `$utils->cpf->format()` supports the `encode` option.
-- **Structured CPF exceptions** — Typed `TypeError` / `Exception` hierarchies propagate through `$utils->cpf`.
+- **CPF options objects** — Pass `CpfFormatterOptions` / `CpfGeneratorOptions` instances or arrays to `BrUtils(cpf: [...])` and the `CpfUtils` constructor (instances supplied to constructors are stored by reference); per-call `format()` accepts arrays or `CpfFormatterOptions` instances, per-call `generate()` accepts a `CpfGeneratorOptions` instance or named `format` / `prefix` parameters, and per-call options apply only to that call.
 
 ## 2.0.1
 
