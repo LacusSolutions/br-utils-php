@@ -29,7 +29,7 @@ A PHP toolkit to handle the main operations with Brazilian-related data: CPF (In
 - ✅ **Per-call overrides**: Override any component option for a single method call
 - ✅ **Dual API style**: Top-level façade (`BrUtils`), domain aggregators (`CpfUtils`, `CnpjUtils`), standalone components, and functional helpers
 - ✅ **Shared namespaces**: CPF symbols under `Lacus\BrUtils\Cpf\`; CNPJ symbols under `Lacus\BrUtils\Cnpj\`
-- ✅ **Typed error handling**: Dedicated exception hierarchies from bundled packages (CNPJ v2 `TypeError` / `Exception` model; CPF v1 `InvalidArgumentException` for invalid options)
+- ✅ **Typed error handling**: Dedicated `TypeError` / `Exception` hierarchies from bundled CPF and CNPJ packages
 
 ## Installation
 
@@ -38,7 +38,7 @@ A PHP toolkit to handle the main operations with Brazilian-related data: CPF (In
 $ composer require lacus/br-utils
 ```
 
-This installs **`lacus/br-utils`** together with [`lacus/cpf-utils`](https://packagist.org/packages/lacus/cpf-utils) and [`lacus/cnpj-utils`](https://packagist.org/packages/lacus/cnpj-utils) (which in turn pulls in the CNPJ component packages). You do **not** need separate `composer require` calls for the domain packages when using **`lacus/br-utils`**.
+This installs **`lacus/br-utils`** together with [`lacus/cpf-utils`](https://packagist.org/packages/lacus/cpf-utils) and [`lacus/cnpj-utils`](https://packagist.org/packages/lacus/cnpj-utils) (which in turn pull in the CPF and CNPJ component packages). You do **not** need separate `composer require` calls for the domain packages when using **`lacus/br-utils`**.
 
 ## Import
 
@@ -235,26 +235,29 @@ $utils->cnpj->isValid(                        // true
 );
 ```
 
-Passing a `CnpjFormatterOptions`, `CnpjGeneratorOptions`, or `CnpjValidatorOptions` instance to the `BrUtils` constructor stores that object by reference — mutating it later affects subsequent calls with no per-call override.
+Passing a `CpfFormatterOptions`, `CpfGeneratorOptions`, `CnpjFormatterOptions`, `CnpjGeneratorOptions`, or `CnpjValidatorOptions` instance to the `BrUtils` constructor stores that object by reference — mutating it later affects subsequent calls with no per-call override.
 
 ### CPF operations
 
-CPF methods are accessed via `$utils->cpf`, `CpfUtils`, or the `cpf_*()` helpers. CPF uses the v1 API from [`lacus/cpf-utils`](https://github.com/LacusSolutions/br-utils-php/blob/main/packages/cpf-utils/README.md): string-only input, positional/named formatter and generator options, and no validator settings.
+CPF methods are accessed via `$utils->cpf`, `CpfUtils`, or the `cpf_*()` helpers. CPF uses the v2 API from [`lacus/cpf-utils`](https://github.com/LacusSolutions/br-utils-php/blob/main/packages/cpf-utils/README.md) and its bundled `lacus/cpf-fmt`, `lacus/cpf-gen`, and `lacus/cpf-val` packages: `format()` and `isValid()` accept `string` or `list<string>`, options can be passed as options objects or named parameters, and validation has no configurable options.
 
 #### Formatting (`format` / `cpf_fmt`)
 
+Supports the same options as [`lacus/cpf-fmt`](https://github.com/LacusSolutions/br-utils-php/blob/main/packages/cpf-fmt/README.md). Input accepts `string` or `list<string>`.
+
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `escape` | `?bool` | `false` | When `true`, HTML-escapes the final string |
 | `hidden` | `?bool` | `false` | When `true`, replaces the inclusive index range `[hiddenStart, hiddenEnd]` on the normalized 11-digit string before punctuation is applied |
-| `hiddenKey` | `?string` | `'*'` | Replacement for each hidden position |
+| `hiddenKey` | `?string` | `'*'` | Replacement for each hidden position (may be multi-character or empty); must not use disallowed key characters |
 | `hiddenStart` | `?int` | `3` | Start index `0`–`10` (inclusive) |
-| `hiddenEnd` | `?int` | `10` | End index `0`–`10` (inclusive) |
+| `hiddenEnd` | `?int` | `10` | End index `0`–`10` (inclusive); if `hiddenStart > hiddenEnd`, they are swapped |
 | `dotKey` | `?string` | `'.'` | Separator between digit groups |
 | `dashKey` | `?string` | `'-'` | Separator before the last two digits |
-| `onFail` | `?\Closure` | see below | `Closure(mixed $value, Exception $e): string` — used when sanitized length ≠ 11 |
+| `escape` | `?bool` | `false` | When `true`, HTML-escapes the final string |
+| `encode` | `?bool` | `false` | When `true`, URL-encodes the final string |
+| `onFail` | `?\Closure` | see below | `Closure(mixed $value, CpfFormatterException $e): string` — used when sanitized length ≠ 11 |
 
-Default **`onFail`** returns the original input unchanged. Invalid length does **not** throw from `format()`.
+Default **`onFail`** returns an empty string. Invalid length does **not** throw from `format()`; wrong input types throw **`CpfFormatterInputTypeError`**.
 
 ```php
 $cpf = '11144477735';
@@ -262,33 +265,45 @@ $cpf = '11144477735';
 $utils->cpf->format($cpf);                                        // '111.444.777-35'
 $utils->cpf->format($cpf, hidden: true, hiddenKey: '#');          // '111.###.###-##'
 $utils->cpf->format($cpf, dotKey: '', dashKey: '_');             // '111444777_35'
+$utils->cpf->format($cpf, dotKey: ' ', encode: true);            // '111%20444%20777-35'
 
 cpf_fmt($cpf, hidden: true);                                       // '111.***.***-**'
 ```
 
 #### Generation (`generate` / `cpf_gen`)
 
+Supports the same options as [`lacus/cpf-gen`](https://github.com/LacusSolutions/br-utils-php/blob/main/packages/cpf-gen/README.md).
+
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
-| `format` | `?bool` | `false` | When `true`, returns formatted CPF (`000.000.000-00`); otherwise returns compact 11-digit output |
-| `prefix` | `?string` | `''` | Base seed for generation. Non-digit characters are stripped; only the first 9 digits (indexes `0`–`8`) are used |
+| `format` | `?bool` | `false` | When `true`, returns formatted CPF (`000.000.000-00`); otherwise returns compact 11-digit output. PHP boolean coercion applies: the nonempty string `'false'` enables formatting; pass the boolean `false` for compact output |
+| `prefix` | `?string` | `''` | Base seed for generation. Non-digit characters are stripped; only the first 9 digits (indexes `0`–`8`) are used; extra digits are ignored |
+
+`prefix` validation rules:
+
+- a 9-digit all-zeros base ID (`000000000`) is rejected
+- 9 repeated numeric digits are rejected (e.g. `111111111`)
 
 ```php
-$utils->cpf->generate();                      // e.g. '11508890048'
-$utils->cpf->generate(format: true);          // e.g. '661.134.831-00'
+$utils->cpf->generate();                      // e.g. '47844241055'
+$utils->cpf->generate(format: true);          // e.g. '478.442.410-55'
 $utils->cpf->generate(prefix: '123456789');   // '12345678909'
 cpf_gen(prefix: '123456789', format: true);   // '123.456.789-09'
 ```
 
 #### Validation (`isValid` / `cpf_val`)
 
-Accepts formatted or unformatted CPF strings. Returns **`true`** or **`false`** without throwing for invalid CPF.
+Supports the same behavior as [`lacus/cpf-val`](https://github.com/LacusSolutions/br-utils-php/blob/main/packages/cpf-val/README.md). Input accepts `string` or `list<string>`; CPF validation has no configurable options.
+
+Validation strips non-digit characters, requires exactly 11 digits, rejects repeated-digit sequences (e.g. `11111111111`), and checks both check digits through `lacus/cpf-dv`. Invalid CPF data returns **`false`** without throwing; wrong input types throw **`CpfValidatorInputTypeError`**.
 
 ```php
-$utils->cpf->isValid('11144477735');      // true
-$utils->cpf->isValid('111.444.777-35');   // true
-$utils->cpf->isValid('11144477736');      // false
-cpf_val('11144477735');                   // true
+$utils->cpf->isValid('11144477735');                // true
+$utils->cpf->isValid('111.444.777-35');             // true
+$utils->cpf->isValid(['111', '444', '777', '35']);  // true
+$utils->cpf->isValid('11144477736');                // false (invalid check digits)
+$utils->cpf->isValid('11111111111');                // false (repeated digits)
+cpf_val('11144477735');                             // true
 ```
 
 ### CNPJ operations
@@ -473,12 +488,14 @@ cnpj_val('98.765.432/0001-98');   // true
 
 `BrUtils` does not define its own exception types; it propagates errors from the bundled packages:
 
-- **CPF formatting / generation**: `InvalidArgumentException` for invalid option types or values (e.g. out-of-range `hiddenStart`, prefix longer than 9 digits).
+- **CPF formatting**: `CpfFormatterInputTypeError`, `CpfFormatterOptionsTypeError`, `CpfFormatterOptionsHiddenRangeInvalidException`, `CpfFormatterOptionsForbiddenKeyCharacterException`, and related classes.
+- **CPF generation**: `CpfGeneratorOptionsTypeError`, `CpfGeneratorOptionPrefixInvalidException`, and related classes.
+- **CPF validation**: `CpfValidatorInputTypeError` and related classes.
 - **CNPJ formatting**: `CnpjFormatterInputTypeError`, `CnpjFormatterOptionsTypeError`, `CnpjFormatterOptionsHiddenRangeInvalidException`, `CnpjFormatterOptionsForbiddenKeyCharacterException`, and related classes.
 - **CNPJ generation**: `CnpjGeneratorOptionsTypeError`, `CnpjGeneratorOptionPrefixInvalidException`, `CnpjGeneratorOptionTypeInvalidException`, and related classes.
 - **CNPJ validation**: `CnpjValidatorInputTypeError`, `CnpjValidatorOptionsTypeError`, `CnpjValidatorOptionTypeInvalidException`, and related classes.
 
-Invalid option types on CNPJ are **`TypeError`** subclasses; invalid option values are **`Exception`** subclasses. CPF and CNPJ validation failures return `false`. CPF formatting length failure is handled by **`onFail`** (default: return input); CNPJ formatting length failure uses **`onFail`** (default: return `''`).
+Invalid option types are **`TypeError`** subclasses; invalid option values are **`Exception`** subclasses. CPF and CNPJ validation failures return `false`. Formatting length failures are handled by **`onFail`** (default: return `''` for both domains).
 
 ```php
 <?php
@@ -486,8 +503,22 @@ Invalid option types on CNPJ are **`TypeError`** subclasses; invalid option valu
 use Lacus\BrUtils;
 use Lacus\BrUtils\Cnpj\Exceptions\CnpjFormatterInputTypeError;
 use Lacus\BrUtils\Cnpj\Exceptions\CnpjValidatorInputTypeError;
+use Lacus\BrUtils\Cpf\Exceptions\CpfFormatterInputTypeError;
+use Lacus\BrUtils\Cpf\Exceptions\CpfValidatorInputTypeError;
 
 $brUtils = new BrUtils();
+
+try {
+    $brUtils->cpf->format(12345);   // throws CpfFormatterInputTypeError
+} catch (CpfFormatterInputTypeError $e) {
+    echo $e->getMessage();
+}
+
+try {
+    $brUtils->cpf->isValid(11144477735);   // throws CpfValidatorInputTypeError
+} catch (CpfValidatorInputTypeError $e) {
+    echo $e->getMessage();
+}
 
 try {
     $brUtils->cnpj->format(12345);   // throws CnpjFormatterInputTypeError
@@ -517,7 +548,7 @@ For exhaustive exception lists and edge-case behavior, see each [bundled package
 
 | Package | Main resources | README |
 |---------|----------------|--------|
-| [`lacus/cpf-utils`](https://packagist.org/packages/lacus/cpf-utils) | `CpfUtils`, `CpfFormatter`, `CpfGenerator`, `CpfValidator`, `cpf_fmt()`, `cpf_gen()`, `cpf_val()` | [docs](https://github.com/LacusSolutions/br-utils-php/blob/main/packages/cpf-utils/README.md) |
+| [`lacus/cpf-utils`](https://packagist.org/packages/lacus/cpf-utils) | `CpfUtils`, `CpfFormatter`, `CpfFormatterOptions`, `CpfGenerator`, `CpfGeneratorOptions`, `CpfValidator`, `cpf_fmt()`, `cpf_gen()`, `cpf_val()` | [docs](https://github.com/LacusSolutions/br-utils-php/blob/main/packages/cpf-utils/README.md) |
 | [`lacus/cnpj-utils`](https://packagist.org/packages/lacus/cnpj-utils) | `CnpjUtils`, `CnpjFormatter`, `CnpjGenerator`, `CnpjValidator`, `CnpjType`, `CnpjValidationType`, `cnpj_fmt()`, `cnpj_gen()`, `cnpj_val()` | [docs](https://github.com/LacusSolutions/br-utils-php/blob/main/packages/cnpj-utils/README.md) |
 
 All CPF symbols are available under **`Lacus\BrUtils\Cpf\`**; all CNPJ symbols under **`Lacus\BrUtils\Cnpj\`**. Interactive demos: [CPF](https://cpf-utils.vercel.app/) and [CNPJ](https://cnpj-utils.vercel.app/).
@@ -532,7 +563,7 @@ All CPF symbols are available under **`Lacus\BrUtils\Cpf\`**; all CNPJ symbols u
 - **`CnpjGenerationType`**, **`CnpjValidationType`**: CNPJ generation and validation enums
 - **`cpf_fmt()`**, **`cpf_gen()`**, **`cpf_val()`**: CPF functional helpers (`Lacus\BrUtils\Cpf\`)
 - **`cnpj_fmt()`**, **`cnpj_gen()`**, **`cnpj_val()`**: CNPJ functional helpers (`Lacus\BrUtils\Cnpj\`)
-- **Exceptions**: CPF — `InvalidArgumentException` for invalid options; CNPJ — full `TypeError` / `Exception` hierarchies from bundled packages (see linked READMEs)
+- **Exceptions**: CPF — `CpfFormatterTypeError` / `CpfFormatterException`, `CpfGeneratorTypeError` / `CpfGeneratorException`, `CpfValidatorTypeError` / `CpfValidatorException` hierarchies; CNPJ — full `TypeError` / `Exception` hierarchies from bundled packages (see linked READMEs)
 
 ## Contribution & Support
 
