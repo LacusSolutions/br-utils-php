@@ -46,16 +46,8 @@
     ],
     "lint:format": "@php ../../run lint:format br-utils",
     "lint:check": "@php ../../run lint:check br-utils",
-    "test": [
-      "pest --configuration=.pest.config.xml --group isolated-process-tests",
-      "pest --configuration=.pest.config.xml --exclude-group isolated-process-tests",
-      "phpunit --configuration=.phpunit.config.xml"
-    ],
-    "test:cov": [
-      "pest --configuration=.pest.config.xml --group isolated-process-tests",
-      "pest --configuration=.pest.config.xml --exclude-group isolated-process-tests --coverage-html coverage",
-      "phpunit --configuration=.phpunit.config.xml --coverage-html coverage"
-    ]
+    "test": "pest --configuration=.pest.config.xml",
+    "test:cov": "@test --coverage-html coverage"
   },
   "config": {
     "sort-packages": true,
@@ -69,25 +61,16 @@
     "lacus/cpf-utils": "~2.0.0"
   },
   "require-dev": {
-    "pestphp/pest": "^3.8",
-    "phpunit/phpunit": "^11.5"
+    "pestphp/pest": "^3.8"
   },
   "autoload": {
     "psr-4": {
       "Lacus\\": "src/"
-    },
-    "files": [
-      "src/BrUtils/Cpf/cpf-fmt.php",
-      "src/BrUtils/Cpf/cpf-gen.php"
-    ]
+    }
   },
   "autoload-dev": {
     "psr-4": {
-      "Lacus\\BrUtils\\Tests\\": "tests/specs/",
-      "Lacus\\BrUtils\\Tests\\Legacy\\": "tests/phpunit/",
-      "Lacus\\CpfFmt\\Tests\\": "vendor/lacus/cpf-fmt/tests/",
-      "Lacus\\CpfGen\\Tests\\": "vendor/lacus/cpf-gen/tests/",
-      "Lacus\\CpfUtils\\Tests\\": "vendor/lacus/cpf-utils/tests/"
+      "Lacus\\BrUtils\\Tests\\": "tests/specs/"
     }
   }
 }

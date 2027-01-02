@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Lacus\BrUtils\Tests;
 
-use InvalidArgumentException;
 use Lacus\BrUtils;
 use Lacus\BrUtils\Cnpj\CnpjFormatter;
 use Lacus\BrUtils\Cnpj\CnpjFormatterOptions;
@@ -26,53 +25,16 @@ use Lacus\BrUtils\Cpf\CpfFormatterOptions;
 use Lacus\BrUtils\Cpf\CpfGenerator;
 use Lacus\BrUtils\Cpf\CpfGeneratorOptions;
 use Lacus\BrUtils\Cpf\CpfUtils;
-use Lacus\CpfFmt\CpfFormatterOptions as LegacyCpfFormatterOptions;
-use Lacus\CpfGen\CpfGeneratorOptions as LegacyCpfGeneratorOptions;
-use Lacus\CpfUtils\CpfFormatter as LegacyCpfFormatter;
-use Lacus\CpfUtils\CpfGenerator as LegacyCpfGenerator;
-use Lacus\CpfUtils\CpfValidator as LegacyCpfValidator;
+use Lacus\BrUtils\Cpf\CpfValidator;
+use Lacus\BrUtils\Cpf\Exceptions\CpfFormatterInputTypeError;
+use Lacus\BrUtils\Cpf\Exceptions\CpfFormatterOptionsForbiddenKeyCharacterException;
+use Lacus\BrUtils\Cpf\Exceptions\CpfFormatterOptionsHiddenRangeInvalidException;
+use Lacus\BrUtils\Cpf\Exceptions\CpfFormatterOptionsTypeError;
+use Lacus\BrUtils\Cpf\Exceptions\CpfGeneratorOptionPrefixInvalidException;
+use Lacus\BrUtils\Cpf\Exceptions\CpfGeneratorOptionsTypeError;
+use Lacus\BrUtils\Cpf\Exceptions\CpfValidatorInputTypeError;
 
 describe('BrUtils', function () {
-    /**
-     * @return array{
-     *     escape: bool,
-     *     hidden: bool,
-     *     hiddenKey: string,
-     *     hiddenStart: int,
-     *     hiddenEnd: int,
-     *     dotKey: string,
-     *     dashKey: string,
-     *     onFail: \Closure(string, \Exception): string,
-     * }
-     */
-    function getCpfFormatterOptions(LegacyCpfFormatterOptions $options): array
-    {
-        return [
-            'escape' => $options->isEscaped(),
-            'hidden' => $options->isHidden(),
-            'hiddenKey' => $options->getHiddenKey(),
-            'hiddenStart' => $options->getHiddenStart(),
-            'hiddenEnd' => $options->getHiddenEnd(),
-            'dotKey' => $options->getDotKey(),
-            'dashKey' => $options->getDashKey(),
-            'onFail' => $options->getOnFail(),
-        ];
-    }
-
-    /**
-     * @return array{
-     *     format: bool,
-     *     prefix: string,
-     * }
-     */
-    function getCpfGeneratorOptions(LegacyCpfGeneratorOptions $options): array
-    {
-        return [
-            'format' => $options->isFormatting(),
-            'prefix' => $options->getPrefix(),
-        ];
-    }
-
     describe('constructor', function () {
         describe('when called with no arguments', function () {
             it('creates an instance with necessary resource instances', function () {
@@ -84,16 +46,8 @@ describe('BrUtils', function () {
 
                 $utils = new BrUtils();
 
-                expect(
-                    getCpfFormatterOptions($utils->cpf->getFormatter()->getOptions())
-                )->toMatchArray(
-                    getCpfFormatterOptions($defaultCpfFormatterOptions)
-                );
-                expect(
-                    getCpfGeneratorOptions($utils->cpf->getGenerator()->getOptions())
-                )->toMatchArray(
-                    getCpfGeneratorOptions($defaultCpfGeneratorOptions)
-                );
+                expect($utils->cpf->getFormatter()->getOptions()->getAll())->toMatchArray($defaultCpfFormatterOptions->getAll());
+                expect($utils->cpf->getGenerator()->getOptions()->getAll())->toMatchArray($defaultCpfGeneratorOptions->getAll());
                 expect($utils->cnpj->getFormatter()->getOptions()->getAll())->toMatchArray($defaultCnpjFormatterOptions->getAll());
                 expect($utils->cnpj->getGenerator()->getOptions()->getAll())->toMatchArray($defaultCnpjGeneratorOptions->getAll());
                 expect($utils->cnpj->getValidator()->getOptions()->getAll())->toMatchArray($defaultCnpjValidatorOptions->getAll());
@@ -101,10 +55,19 @@ describe('BrUtils', function () {
         });
 
         describe('when called with arguments', function () {
-            it("configures CPF's formatter, generator, and validator from arrays", function () {
-                $cpfFormatterOptions = ['hidden' => true, 'hiddenKey' => '#', 'hiddenStart' => 8, 'hiddenEnd' => 10, 'dotKey' => '_', 'dashKey' => ' dv ', 'onFail' => function () {
-                    return '1234567890';
-                }];
+            it("configures CPF's formatter and generator from arrays", function () {
+                $cpfFormatterOptions = [
+                    'hidden' => true,
+                    'hiddenKey' => '#',
+                    'hiddenStart' => 8,
+                    'hiddenEnd' => 10,
+                    'dotKey' => '_',
+                    'dashKey' => ' dv ',
+                    'encode' => false,
+                    'onFail' => function () {
+                        return '1234567890';
+                    },
+                ];
                 $cpfGeneratorOptions = ['format' => true, 'prefix' => '12345678'];
 
                 $utils = new BrUtils(
@@ -114,12 +77,8 @@ describe('BrUtils', function () {
                     ],
                 );
 
-                expect(
-                    getCpfFormatterOptions($utils->cpf->getFormatter()->getOptions())
-                )->toMatchArray($cpfFormatterOptions);
-                expect(
-                    getCpfGeneratorOptions($utils->cpf->getGenerator()->getOptions())
-                )->toMatchArray($cpfGeneratorOptions);
+                expect($utils->cpf->getFormatter()->getOptions()->getAll())->toMatchArray($cpfFormatterOptions);
+                expect($utils->cpf->getGenerator()->getOptions()->getAll())->toMatchArray($cpfGeneratorOptions);
             });
 
             it("configures CNPJ's formatter, generator, and validator from arrays", function () {
@@ -141,11 +100,17 @@ describe('BrUtils', function () {
             });
 
             it('uses provided options instances directly', function () {
+                $cpfFormatterOptions = new CpfFormatterOptions();
+                $cpfGeneratorOptions = new CpfGeneratorOptions();
                 $cnpjFormatterOptions = new CnpjFormatterOptions();
                 $cnpjGeneratorOptions = new CnpjGeneratorOptions();
                 $cnpjValidatorOptions = new CnpjValidatorOptions();
 
                 $utils = new BrUtils(
+                    cpf: [
+                        'formatter' => $cpfFormatterOptions,
+                        'generator' => $cpfGeneratorOptions,
+                    ],
                     cnpj: [
                         'formatter' => $cnpjFormatterOptions,
                         'generator' => $cnpjGeneratorOptions,
@@ -153,19 +118,35 @@ describe('BrUtils', function () {
                     ],
                 );
 
+                expect($utils->cpf->getFormatter()->getOptions())->toBe($cpfFormatterOptions);
+                expect($utils->cpf->getGenerator()->getOptions())->toBe($cpfGeneratorOptions);
                 expect($utils->cnpj->getFormatter()->getOptions())->toBe($cnpjFormatterOptions);
                 expect($utils->cnpj->getGenerator()->getOptions())->toBe($cnpjGeneratorOptions);
                 expect($utils->cnpj->getValidator()->getOptions())->toBe($cnpjValidatorOptions);
             });
 
             it('mutates shared options instances and affects later calls', function () {
+                $cpfFormatterOptions = new CpfFormatterOptions();
+                $cpfGeneratorOptions = new CpfGeneratorOptions();
                 $cnpjFormatterOptions = new CnpjFormatterOptions();
                 $utils = new BrUtils(
-                    cnpj: [ 'formatter' => $cnpjFormatterOptions ],
+                    cpf: [
+                        'formatter' => $cpfFormatterOptions,
+                        'generator' => $cpfGeneratorOptions,
+                    ],
+                    cnpj: ['formatter' => $cnpjFormatterOptions],
                 );
 
+                $cpfFormatterOptions->dashKey = '|';
+                $cpfGeneratorOptions->format = true;
                 $cnpjFormatterOptions->dashKey = '|';
 
+                expect($utils->cpf->getFormatter()->getOptions()->getAll())->toMatchArray([
+                    'dashKey' => '|',
+                ]);
+                expect($utils->cpf->getGenerator()->getOptions()->getAll())->toMatchArray([
+                    'format' => true,
+                ]);
                 expect($utils->cnpj->getFormatter()->getOptions()->getAll())->toMatchArray([
                     'dashKey' => '|',
                 ]);
@@ -176,13 +157,25 @@ describe('BrUtils', function () {
             it('throws CPF formatter exceptions for invalid formatter options', function () {
                 expect(function () {
                     new BrUtils(cpf: ['formatter' => ['hiddenStart' => -1]]);
-                })->toThrow(InvalidArgumentException::class);
+                })->toThrow(CpfFormatterOptionsHiddenRangeInvalidException::class);
+
+                expect(function () {
+                    new BrUtils(cpf: ['formatter' => ['dashKey' => "\u{00e5}"]]);
+                })->toThrow(CpfFormatterOptionsForbiddenKeyCharacterException::class);
+
+                expect(function () {
+                    new BrUtils(cpf: ['formatter' => ['dashKey' => 123]]);
+                })->toThrow(CpfFormatterOptionsTypeError::class);
             });
 
             it('throws CPF generator exceptions for invalid generator options', function () {
                 expect(function () {
-                    new BrUtils(cpf: ['generator' => ['prefix' => '1234567890']]);
-                })->toThrow(InvalidArgumentException::class);
+                    new BrUtils(cpf: ['generator' => ['prefix' => '000000000']]);
+                })->toThrow(CpfGeneratorOptionPrefixInvalidException::class);
+
+                expect(function () {
+                    new BrUtils(cpf: ['generator' => ['prefix' => 123]]);
+                })->toThrow(CpfGeneratorOptionsTypeError::class);
             });
 
             it('throws CNPJ formatter exceptions for invalid formatter options', function () {
@@ -227,19 +220,19 @@ describe('BrUtils', function () {
         it('returns the `CpfFormatter` instance', function () {
             $utils = new BrUtils();
 
-            expect($utils->cpf->getFormatter())->toBeInstanceOf(LegacyCpfFormatter::class);
+            expect($utils->cpf->getFormatter())->toBeInstanceOf(CpfFormatter::class);
         });
 
         it('returns the `CpfGenerator` instance', function () {
             $utils = new BrUtils();
 
-            expect($utils->cpf->getGenerator())->toBeInstanceOf(LegacyCpfGenerator::class);
+            expect($utils->cpf->getGenerator())->toBeInstanceOf(CpfGenerator::class);
         });
 
         it('returns the `CpfValidator` instance', function () {
             $utils = new BrUtils();
 
-            expect($utils->cpf->getValidator())->toBeInstanceOf(LegacyCpfValidator::class);
+            expect($utils->cpf->getValidator())->toBeInstanceOf(CpfValidator::class);
         });
 
         it('returns the `CnpjUtils instance', function () {
@@ -270,28 +263,68 @@ describe('BrUtils', function () {
     describe('CPF utils', function () {
         describe('`format` method', function () {
             /**
+             * @param string|list<string> $cpf
              * @param ?string $dotKey
              * @param ?string $dashKey
              */
-            $formatWithNamedOptionsInConstructor = function (string $cpf, $dotKey = null, $dashKey = null): string {
+            $formatWithNamedOptionsInConstructor = function ($cpf, $dotKey = null, $dashKey = null): string {
                 $utils = new BrUtils(cpf: ['formatter' => compact('dotKey', 'dashKey')]);
 
                 return $utils->cpf->format($cpf);
             };
 
             /**
+             * @param string|list<string> $cpf
              * @param ?string $dotKey
              * @param ?string $dashKey
              */
-            $formatWithNamedOptionsInMethod = function (string $cpf, $dotKey = null, $dashKey = null): string {
+            $formatWithFormatterOptionsInConstructor = function ($cpf, $dotKey = null, $dashKey = null): string {
+                $options = new CpfFormatterOptions(dotKey: $dotKey, dashKey: $dashKey);
+                $utils = new BrUtils(cpf: ['formatter' => $options]);
+
+                return $utils->cpf->format($cpf);
+            };
+
+            /**
+             * @param string|list<string> $cpf
+             * @param ?string $dotKey
+             * @param ?string $dashKey
+             */
+            $formatWithNamedOptionsInMethod = function ($cpf, $dotKey = null, $dashKey = null): string {
                 $utils = new BrUtils();
 
                 return $utils->cpf->format($cpf, dotKey: $dotKey, dashKey: $dashKey);
             };
 
+            /**
+             * @param string|list<string> $cpf
+             * @param ?string $dotKey
+             * @param ?string $dashKey
+             */
+            $formatWithFormatterOptionsInMethod = function ($cpf, $dotKey = null, $dashKey = null): string {
+                $utils = new BrUtils();
+                $options = new CpfFormatterOptions(dotKey: $dotKey, dashKey: $dashKey);
+
+                return $utils->cpf->format($cpf, $options);
+            };
+
+            /**
+             * @param string|list<string> $cpf
+             * @param ?string $dotKey
+             * @param ?string $dashKey
+             */
+            $formatWithOptionsArrayInMethod = function ($cpf, $dotKey = null, $dashKey = null): string {
+                $utils = new BrUtils();
+
+                return $utils->cpf->format($cpf, compact('dotKey', 'dashKey'));
+            };
+
             $formatContexts = [
                 ['when options are passed to constructor as an array', $formatWithNamedOptionsInConstructor],
+                ['when options are passed to constructor as a `CpfFormatterOptions` instance', $formatWithFormatterOptionsInConstructor],
                 ['when options are passed to the method as named arguments', $formatWithNamedOptionsInMethod],
+                ['when options are passed to the method as a `CpfFormatterOptions` instance', $formatWithFormatterOptionsInMethod],
+                ['when options are passed to the method as an array', $formatWithOptionsArrayInMethod],
             ];
 
             foreach ($formatContexts as $formatContext) {
@@ -331,7 +364,21 @@ describe('BrUtils', function () {
 
                 $result = $utils->cpf->format('80976511061');
 
-                expect($result)->toContain('#');
+                expect($result)->toBe('809.###.###-##');
+            });
+
+            it('formats a list of strings', function () {
+                $utils = new BrUtils();
+
+                $result = $utils->cpf->format(['809', '765', '110', '61']);
+
+                expect($result)->toBe('809.765.110-61');
+            });
+
+            it('throws CpfFormatterInputTypeError when input is invalid type', function () {
+                $utils = new BrUtils();
+
+                expect(fn () => $utils->cpf->format(12345))->toThrow(CpfFormatterInputTypeError::class);
             });
         });
 
@@ -350,15 +397,39 @@ describe('BrUtils', function () {
              * @param ?bool $format
              * @param ?string $prefix
              */
+            $generateWithGeneratorOptionsInConstructor = function ($format = null, $prefix = null): string {
+                $options = new CpfGeneratorOptions(format: $format, prefix: $prefix);
+                $utils = new BrUtils(cpf: ['generator' => $options]);
+
+                return $utils->cpf->generate();
+            };
+
+            /**
+             * @param ?bool $format
+             * @param ?string $prefix
+             */
             $generateWithNamedOptionsInMethod = function ($format = null, $prefix = null): string {
                 $utils = new BrUtils();
 
-                return $utils->cpf->generate($format, $prefix);
+                return $utils->cpf->generate(format: $format, prefix: $prefix);
+            };
+
+            /**
+             * @param ?bool $format
+             * @param ?string $prefix
+             */
+            $generateWithGeneratorOptionsInMethod = function ($format = null, $prefix = null): string {
+                $utils = new BrUtils();
+                $options = new CpfGeneratorOptions(format: $format, prefix: $prefix);
+
+                return $utils->cpf->generate($options);
             };
 
             $generateContexts = [
                 ['when options are passed to constructor as an array', $generateWithNamedOptionsInConstructor],
+                ['when options are passed to constructor as a `CpfGeneratorOptions` instance', $generateWithGeneratorOptionsInConstructor],
                 ['when options are passed to the method as named arguments', $generateWithNamedOptionsInMethod],
+                ['when options are passed to the method as a `CpfGeneratorOptions` instance', $generateWithGeneratorOptionsInMethod],
             ];
 
             foreach ($generateContexts as $generateContext) {
@@ -385,7 +456,7 @@ describe('BrUtils', function () {
                         expect($result)->toMatch('/^123\.45\d\.\d{3}-\d{2}$/');
                     });
 
-                    it('returns a deterministic CPF for a full 9-character prefix', function () use ($generate) {
+                    it('returns a deterministic CPF for a full 9-digit prefix', function () use ($generate) {
                         $prefix = '123456789';
                         $results = [];
 
@@ -395,10 +466,68 @@ describe('BrUtils', function () {
 
                         $uniqueValues = array_unique($results);
 
-                        expect($uniqueValues)->toHaveCount(1);
+                        expect(array_values($uniqueValues))->toBe(['12345678909']);
                     });
                 });
             }
+
+            it('applies constructor generator defaults when method options are omitted', function () {
+                $utils = new BrUtils(
+                    cpf: [
+                        'generator' => [
+                            'format' => true,
+                            'prefix' => '123456789',
+                        ],
+                    ],
+                );
+
+                $result = $utils->cpf->generate();
+
+                expect($result)->toBe('123.456.789-09');
+            });
+
+            it('does not mutate instance defaults when applying per-call options', function () {
+                $utils = new BrUtils(cpf: ['generator' => ['format' => true]]);
+
+                $result = $utils->cpf->generate(format: false);
+
+                expect($result)->toMatch('/^\d{11}$/');
+                expect($utils->cpf->generate())->toMatch('/^\d{3}\.\d{3}\.\d{3}-\d{2}$/');
+            });
+        });
+
+        describe('`isValid` method', function () {
+            it('matches `CpfValidator::isValid` behavior', function () {
+                $input = '11144477735';
+                $utils = new BrUtils();
+                $validator = new CpfValidator();
+
+                $result = $utils->cpf->isValid($input);
+
+                expect($result)->toBe($validator->isValid($input));
+            });
+
+            it('validates formatted and unformatted CPF strings', function () {
+                $utils = new BrUtils();
+
+                expect($utils->cpf->isValid('11144477735'))->toBeTrue();
+                expect($utils->cpf->isValid('111.444.777-35'))->toBeTrue();
+                expect($utils->cpf->isValid(['111', '444', '777', '35']))->toBeTrue();
+            });
+
+            it('returns false for invalid CPF strings', function () {
+                $utils = new BrUtils();
+
+                expect($utils->cpf->isValid('11144477736'))->toBeFalse();
+                expect($utils->cpf->isValid('11111111111'))->toBeFalse();
+                expect($utils->cpf->isValid('123'))->toBeFalse();
+            });
+
+            it('throws CpfValidatorInputTypeError when input is invalid type', function () {
+                $utils = new BrUtils();
+
+                expect(fn () => $utils->cpf->isValid(11144477735))->toThrow(CpfValidatorInputTypeError::class);
+            });
         });
     });
 
