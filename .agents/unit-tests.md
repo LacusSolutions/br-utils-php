@@ -16,39 +16,37 @@ Write and maintain unit tests under `packages/<pkg>/tests/` using the establishe
 
 ## Repository constraints
 
-### Two coexisting test runners
+### Test runners
 
-The PHP monorepo is mid-migration. Use the runner that matches the package generation:
+All packages use **Pest 3** except the `commons` foundation package, which keeps its **PHPUnit 10** suite.
 
-| Generation | Runner | Applies to |
-|------------|--------|------------|
-| **v2** | **Pest 3** | All CNPJ packages, `cpf-dv` |
-| **v1 (legacy)** | **PHPUnit 10** | `cpf-fmt`, `cpf-gen`, `cpf-val`, `cpf-utils`, `br-utils` (main), `commons` (foundation) |
+| Layer | Runner | Applies to |
+|-------|--------|------------|
+| **v2** | **Pest 3** | All CPF and CNPJ packages plus `br-utils` |
+| **Foundation** | **PHPUnit 10** | `commons` |
 
-When migrating a CPF package to v2, switch from PHPUnit to Pest and follow the CNPJ test structure as the canonical reference.
+Use Pest with `tests/specs/` and `.pest.config.xml` for v2 packages; match the CPF and CNPJ sibling packages as references. `commons` keeps `tests/*Test.php` and `phpunit.xml`.
 
 ### Location and naming
 
-**v2 (Pest):**
-- Tests live in `tests/specs/` at the package root.
-- Files use the `.spec.php` suffix.
+**Pest (v2):**
+- Tests live under `tests/` with the `.spec.php` suffix; most packages use `tests/specs/` (`cpf-dv` uses `tests/Specs/`, `cnpj-dv` uses `tests/specs/`).
 - Name the file after the class under test: `CnpjFormatter` → `tests/specs/CnpjFormatter.spec.php`.
+- `tests/Pest.php` configures the base `TestCase` and isolated-process groups where used; test doubles live under `tests/Mocks/` or `tests/mocks/`.
 
-**v1 (PHPUnit):**
-- Tests live in `tests/` at the package root.
-- Files use the `Test.php` suffix: `CpfFormatterClassTest.php`, `CpfFormatterFunctionTest.php`.
-- Shared cases extracted into traits: `CpfFormatterTestCases`.
+**Foundation (PHPUnit):**
+- Tests live in `packages/commons/tests/` with the `Test.php` suffix.
 
 ### Test config
 
-**v2:** `.pest.config.xml` (PHPUnit schema, `pestphp/pest` runner).
-**v1:** `phpunit.xml` (`phpunit/phpunit` runner).
+- **Pest:** `.pest.config.xml` (PHPUnit schema, `pestphp/pest` runner).
+- **Foundation:** `phpunit.xml` (`phpunit/phpunit` runner).
 
 ### Imports
 
-- Tests import directly from `../src/<File>` (or the package namespace if using autoload).
-- Aggregator packages may import from their vendor sub-packages by Packagist name.
-- Always include `declare(strict_types=1);` and a proper namespace (`Lacus\BrUtils\Tests\{Cpf|Cnpj}\`).
+- Pest specs use the package's autoload-dev namespace: `Lacus\BrUtils\Tests\{Cpf|Cnpj}\` for CPF/CNPJ packages, `Lacus\BrUtils\Tests\` for `br-utils`, `Lacus\BrUtils\Tests\Commons\` for `commons`, and `Lacus\BrUtils\Cpf\Tests\Specs` for `cpf-dv`.
+- Aggregator specs import bundled leaf classes from `vendor/` using the shared domain namespace (`Lacus\BrUtils\Cpf\`, `Lacus\BrUtils\Cnpj\`); `br-utils` specs also import `Lacus\BrUtils`.
+- Always include `declare(strict_types=1);` and the package's test namespace.
 
 ### Lint
 
@@ -60,7 +58,7 @@ Test-only changes are dev-only. Do not add a changelog entry for test edits, cov
 
 ### Package-level overrides
 
-Before applying this harness, check whether the target package defines `packages/<pkg>/AGENTS.md` or `packages/<pkg>/.agents/`. If either exists and contradicts this file, **follow the package-level instruction** (see [`.agents/README.md`](README.md#instruction-precedence)).
+Before applying this harness, check whether the target package defines `packages/<pkg>/AGENTS.md` or `packages/<pkg>/.agents/`. If either exists and contradicts this file on the same topic, **follow the package-level instruction** (see [`.agents/README.md`](README.md#instruction-precedence)).
 
 ---
 
@@ -77,21 +75,21 @@ Before applying this harness, check whether the target package defines `packages
 
 | Archetype | Examples | Typical test files |
 |-----------|----------|-------------------|
-| **Foundation** | `commons` | One `*Test.php` per `src/` class |
-| **Single-purpose (v2)** | `cnpj-fmt`, `cnpj-val`, `cnpj-gen`, `cpf-dv` | Main class spec, options spec, exceptions spec, helper spec |
-| **Single-purpose (v1)** | `cpf-fmt`, `cpf-val`, `cpf-gen` | `*ClassTest.php`, `*FunctionTest.php`, shared trait |
-| **Aggregator** | `cnpj-utils`, `cpf-utils`, `br-utils` | Aggregator class spec; re-uses leaf package test traits |
+| **Foundation** | `commons` | `*Test.php` (PHPUnit) |
+| **Single-purpose (v2)** | `cnpj-fmt`, `cnpj-val`, `cnpj-gen`, `cnpj-dv`, `cpf-fmt`, `cpf-val`, `cpf-gen`, `cpf-dv` | Main class spec, options spec where applicable, exceptions spec, helper spec |
+| **Aggregator** | `cnpj-utils`, `cpf-utils`, `br-utils` | Facade spec (`{Domain}Utils.spec.php` / `BrUtils.spec.php`) exercising delegation to bundled leaf packages |
 
 ---
 
-## Test file roles (v2 / Pest)
+## Test file roles (Pest)
 
 | File pattern | Tests |
 |--------------|-------|
 | `{ClassName}.spec.php` | Primary class: constructor, methods, edge cases, `onFail` |
 | `{ClassName}Options.spec.php` | Options class: defaults, validation, invalid inputs |
 | `Exceptions.spec.php` | Exception classes: inheritance, message, properties |
-| `{function-name}.spec.php` | snake_case helper: delegates to class; input/output contract |
+| `{domain}-{role}.spec.php` | snake_case helper (e.g. `cnpj-fmt.spec.php`): delegates to class; input/output contract |
+| `{ClassName}.isolated.spec.php` | Tests that need process isolation (see below) |
 
 ---
 
@@ -169,13 +167,13 @@ it('calls onFail when length is invalid', function () {
 });
 ```
 
-### PHPUnit style (v1 legacy)
+### PHPUnit style (`commons` foundation)
 
-For packages still on PHPUnit, follow existing test files in `packages/cpf-fmt/tests/`: method naming `testShould*`, `TestCase` extension, shared trait patterns. Do not introduce Pest matchers in PHPUnit files.
+`packages/commons` is the only PHPUnit package. Follow existing tests in `packages/commons/tests/`: extend `TestCase`, use the existing method naming style, and do not introduce Pest matchers in PHPUnit files.
 
 ### Isolated-process tests
 
-`cnpj-gen`, `cnpj-val`, and `cnpj-utils` run some Pest tests with `--group isolated-process-tests`. These are tests that require process isolation (e.g. global state side-effects). Mark them with `->group('isolated-process-tests')` and document why isolation is needed.
+`cpf-gen` and `cnpj-gen` mark `*.isolated.spec.php` specs with the `isolated-process-tests` group via `tests/Pest.php`; their `composer test` runs Pest twice (`--group isolated-process-tests` and `--exclude-group isolated-process-tests`). Mark tests that depend on process-global state (for example Mockery aliases) the same way, and document why isolation is needed. Some other packages keep the same split in their composer scripts.
 
 ### External API tests
 
@@ -190,8 +188,8 @@ From the repo root:
 | Goal | Command |
 |------|---------|
 | All packages | `composer run test:all` |
-| Single CNPJ package | `composer run test:cnpj-fmt` (or `cnpj-gen`, `cnpj-val`, `cnpj-utils`) |
-| Single CPF package | `composer run test:cpf-fmt` (or `cpf-gen`, `cpf-val`, `cpf-utils`) |
+| Single CNPJ package | `composer run test:cnpj-fmt` (or `cnpj-gen`, `cnpj-val`, `cnpj-utils`; run `cnpj-dv` from its package directory) |
+| Single CPF package | `composer run test:cpf-fmt` (or `cpf-gen`, `cpf-val`, `cpf-utils`; run `cpf-dv` from its package directory) |
 | `br-utils` | `composer run test:br-utils` |
 | `commons` (foundation) | `composer run test:commons` |
 | By role | `composer run test:formatters`, `test:generators`, `test:validators`, `test:utils` |
@@ -202,8 +200,8 @@ From a **package directory** (`packages/<pkg>/`):
 | Goal | Command |
 |------|---------|
 | Run tests | `composer run test` |
-| With HTML coverage | `composer run test:cov` |
-| Watch mode | `composer run test:watch` (Pest packages only) |
+| With HTML coverage | `composer run test:cov` (Pest packages); `composer run test-coverage` (`commons`) |
+| Watch mode | `composer run test:watch` (only packages that define the script) |
 
 ---
 
@@ -211,10 +209,10 @@ From a **package directory** (`packages/<pkg>/`):
 
 When implementing or reviewing test changes:
 
-- [ ] New behavior has at least one `it` in the appropriate `*.spec.php` (or `*Test.php` for v1).
-- [ ] Error paths covered: type errors (`throw`), length/business failures (`onFail`), invalid options.
-- [ ] Options class tests cover defaults and all validation branches.
-- [ ] Exception spec verifies inheritance chain and message.
-- [ ] Style matches siblings: nested `describe`, Better Specs naming, correct runner (Pest or PHPUnit).
-- [ ] `composer run test:<pkg>` passes.
-- [ ] No new test frameworks or dependencies without developer approval.
+- [ ] New behavior has at least one `it` in the appropriate `*.spec.php` (or `*Test.php` for `commons`)
+- [ ] Error paths covered: type errors (`throw`), length/business failures (`onFail`), invalid options
+- [ ] Options class tests cover defaults and all validation branches
+- [ ] Exception spec verifies inheritance chain and message
+- [ ] Style matches siblings: nested `describe`, Better Specs naming, Pest 3 (or PHPUnit for `commons`)
+- [ ] `composer run test:<pkg>` passes
+- [ ] No new test frameworks or dependencies without developer approval

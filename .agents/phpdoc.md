@@ -6,7 +6,7 @@ triggers:
   - adding or updating PHPDoc comments
   - documenting a new class, function, or constant
   - reviewing PHPDoc on a changed API
-  - adding @throws, @param, or @property-read annotations
+  - adding @throws, @param, or @property annotations
 ---
 
 # phpdoc
@@ -119,18 +119,18 @@ public const DEFAULT_HIDDEN = false;
 - Describe the trigger condition in one short clause.
 - List every exception that can propagate from the documented method, including those thrown by called sub-methods when relevant.
 
-## `@property-read` (magic property classes)
+## `@property` (magic property classes)
 
-When a class exposes readable properties via `__get` (e.g. `CnpjFormatterOptions`), document them with `@property-read` on the class docblock:
+Options classes expose read/write properties via `__get` / `__set` (e.g. `CnpjFormatterOptions`). Document them with `@property` on the class docblock. Use `@property-read` only for genuinely read-only magic properties.
 
 ```php
 /**
  * Value object holding all options for `CnpjFormatter`.
  *
- * @property-read bool $hidden
- * @property-read string $hiddenKey
- * @property-read int $hiddenStart
- * @property-read int $hiddenEnd
+ * @property bool $hidden
+ * @property string $hiddenKey
+ * @property int $hiddenStart
+ * @property int $hiddenEnd
  * ...
  */
 class CnpjFormatterOptions {}
@@ -159,8 +159,14 @@ const CNPJ_LENGTH = 14;
  * @throws CnpjFormatterInputTypeError If input is not a string or list<string>.
  * @throws CnpjFormatterOptionsTypeError If any option has an invalid type.
  */
-function cnpj_fmt(string|array $cnpjInput, ...): string {}
+function cnpj_fmt(
+    $cnpjInput,
+    $options = null,
+    // ...named params...
+): string {}
 ```
+
+Keep helper parameters untyped with PHPDoc types, matching the leaf class signatures. This lets invalid inputs reach the formatter and throw the typed `*TypeError` / `*InputTypeError` instead of a native `TypeError`.
 
 ## What not to document
 
@@ -175,7 +181,7 @@ function cnpj_fmt(string|array $cnpjInput, ...): string {}
 - [ ] Every exported class has a PHPDoc block
 - [ ] Constructors document input shapes, behavioral differences, and every `@throws`
 - [ ] Abstract base exceptions describe the inheritance hierarchy
-- [ ] `@property-read` annotations present on magic-property classes
+- [ ] `@property` annotations present on magic-property classes
 - [ ] Constants have inline one-line doc comments
 - [ ] snake_case helper functions are documented with `@param`, `@throws`, and usage note
 - [ ] `@throws` uses concrete class names with trigger conditions
@@ -190,7 +196,7 @@ Before applying this harness, check whether the target package defines `packages
 | Concern | Canonical example |
 |---------|-------------------|
 | Class + constructor PHPDoc | `packages/cnpj-fmt/src/CnpjFormatter.php` |
-| Options class with `@property-read` | `packages/cnpj-fmt/src/CnpjFormatterOptions.php` |
+| Options class with `@property` | `packages/cnpj-fmt/src/CnpjFormatterOptions.php` |
 | Abstract base exception PHPDoc | `packages/cnpj-fmt/src/Exceptions/CnpjFormatterTypeError.php` |
 | Concrete exception PHPDoc | `packages/cnpj-fmt/src/Exceptions/CnpjFormatterInputTypeError.php` |
 | Constants + helper function | `packages/cnpj-fmt/src/cnpj-fmt.php` |

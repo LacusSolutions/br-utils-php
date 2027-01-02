@@ -77,15 +77,15 @@ When changing a sub-package public API, check whether the aggregator wrapping it
 
 | Changed sub-package | Check aggregator |
 |--------------------|-----------------|
-| `cpf-{fmt,gen,val}` | `cpf-utils` re-exports + `CpfUtils` class |
-| `cnpj-{fmt,gen,val}` | `cnpj-utils` re-exports + `CnpjUtils` class |
-| `cpf-utils` or `cnpj-utils` | `br-utils` |
+| `cpf-{fmt,gen,val}` | `cpf-utils` (`CpfUtils` facade, PHPDoc, README, CHANGELOG) |
+| `cnpj-{fmt,gen,val}` | `cnpj-utils` (`CnpjUtils` facade, PHPDoc, README, CHANGELOG) |
+| `cpf-utils` or `cnpj-utils` | `br-utils` (`BrUtils` facade, PHPDoc, README, CHANGELOG) |
 
-If the aggregator re-export does not yet expose the new symbol, add it to the `src/` entry point of that aggregator. See [`.agents/aggregator-package.md`](aggregator-package.md).
+Leaf classes, options objects, exceptions, enums, and snake_case helpers are exposed through the bundled leaf packages under the shared domain namespace; aggregators do not keep a local re-export list. Update the facade constructor or delegation PHPDoc, `@throws`, README options tables, and CHANGELOG whenever a leaf API change affects the facade. See [`.agents/aggregator-package.md`](aggregator-package.md).
 
 ## `composer.json` `"autoload"` as public API
 
-Changing `"autoload"."psr-4"` (moving a class to a new namespace) or `"autoload"."files"` (adding/removing a snake_case helper file) is a public API change. Both require:
+Changing `"autoload"."psr-4"` (moving a class to a new namespace) or `"autoload"."files"` (adding/removing a snake_case helper file in a leaf package) is a public API change. Both require:
 
 - A `### BREAKING CHANGES` entry in `CHANGELOG.md` (namespace moves always break callers).
 - A major version bump.
@@ -99,7 +99,7 @@ Changing `"autoload"."psr-4"` (moving a class to a new namespace) or `"autoload"
 - [ ] CHANGELOG entry added unless change is entirely dev-only
 - [ ] `composer.json` `"require"` / `"autoload"` updated if needed
 - [ ] Domain parity check done if change is in `cpf-*` or `cnpj-*`
-- [ ] Aggregator packages updated if new symbol needs to be re-exported
+- [ ] Aggregator packages updated if the facade signature, PHPDoc, or docs are affected
 
 ## Package-level overrides
 

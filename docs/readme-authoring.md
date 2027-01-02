@@ -8,7 +8,7 @@ The root `README.md` at `php/README.md` documents `lacus/br-utils`. Edit it dire
 
 ## Portuguese parity
 
-English `README.md` is the source of truth for structure and content. Any change to a package's `README.md` must be reflected in that package's `README.pt.md` (faithful translation), **except** the English-only elements listed below. V2 packages have both; v1 CPF packages currently have English only, and their `README.pt.md` is added during v2 migration. The foundation `commons` package is English-only by design and exempt from `README.pt.md`.
+English `README.md` is the source of truth for structure and content. Any change to a package's `README.md` must be reflected in that package's `README.pt.md` (faithful translation), **except** the English-only elements listed below. All packages have both READMEs; the foundation `commons` package is English-only by design and exempt from `README.pt.md`.
 
 **Omit from `README.pt.md` (English `README.md` only):**
 
@@ -96,7 +96,7 @@ Replace `<packagist-name>` with `lacus/<pkg>`:
 
 ### Optional callouts (before description)
 
-Portuguese doc link (all v2 packages):
+Portuguese doc link (all packages except `commons`):
 
 ```markdown
 > 🌎 [Acessar documentação em português](https://github.com/LacusSolutions/br-utils-php/blob/main/packages/<pkg>/README.pt.md)
@@ -242,7 +242,7 @@ Document accepted types clearly (string vs `list<string>`, normalization).
 Document the two-tier error model:
 
 - Type errors → `{Domain}{Role}TypeError` (extends PHP `TypeError`), always thrown
-- Length/validation failures → `onFail` callback; `{Domain}{Role}Exception` hierarchy (extends `RuntimeException`)
+- Formatter length failures → `onFail` callback; generator option/business-rule failures → `{Domain}{Role}Exception` hierarchy (extends `Exception`); invalid validation data returns `false`
 
 Include a `try/catch` example when ≥2 exception types exist.
 

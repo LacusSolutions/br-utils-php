@@ -39,7 +39,7 @@ The changelog is for **end users** of `lacus/<pkg>` on Packagist. If every in-sc
 - Linter / formatter / static-analysis configs: `.php-cs-fixer.config.php`, `.php-stan.config.neon`, `.captainhook.config.json`, `phpunit.xml`, `.pest.config.xml`.
 - CI workflows under `.github/`.
 - `composer.json` edits that touch only `"require-dev"`, `"scripts"`, or `"autoload-dev"`.
-- Lock-file regeneration: `composer.lock`, `vendor/`.
+- Dependency install artifacts: `vendor/` and gitignored `composer.lock` files.
 - Repo hygiene: `.gitignore`, `.gitattributes`, `.editorconfig`.
 
 ### User-facing (entry needed):

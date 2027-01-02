@@ -17,7 +17,7 @@ Step-by-step checklist for adding a new package to the br-utils-php monorepo. Ad
 - **Developer approval is required** before adding any new package or dependency. Stop and confirm before starting. See [`.agents/dependencies.md`](dependencies.md).
 - Identify the archetype (DV / Val / Fmt / Gen / Foundation / Aggregator); this determines the `src/` layout. See [`.agents/package-arch.md`](package-arch.md).
 - Identify the canonical sibling package to clone from (table below).
-- All new packages must use the **v2** pattern (Pest, `Lacus\BrUtils\{Cpf|Cnpj}\` namespace, full Exceptions/). Do not scaffold new packages in the v1 style. The foundation `commons` package is the exception: it uses `Lacus\BrUtils\Commons\` and keeps its PHPUnit 10 suite.
+- All new packages must use the **v2** pattern (Pest, `Lacus\BrUtils\{Cpf|Cnpj}\` namespace, full `Exceptions/`). Do not scaffold legacy PHPUnit/namespaced packages. The foundation `commons` package is the exception: it uses `Lacus\BrUtils\Commons\` and keeps its PHPUnit 10 suite.
 
 ## Clone-from table
 
@@ -84,7 +84,6 @@ Copy from the sibling package of the same archetype and update all package-speci
     "lint:format": "@php ../../run lint:format <pkg>",
     "lint:check": "@php ../../run lint:check <pkg>",
     "test": "pest --configuration=.pest.config.xml",
-    "test:watch": "@test --watch",
     "test:cov": "@test --coverage-html coverage"
   },
   "config": {
@@ -115,6 +114,8 @@ Copy from the sibling package of the same archetype and update all package-speci
   }
 }
 ```
+
+Add the same-domain `-dv` dependency (`lacus/cpf-dv` or `lacus/cnpj-dv`) for Gen and Val packages. Keep `composer.json` constraints on Packagist versions; do not add path repositories.
 
 ## Step 3: `.pest.config.xml`
 
@@ -192,10 +193,10 @@ If adding to a domain group (`test:cnpj`, `test:cpf`), add it inside the existin
 ## Step 7: Install dependencies
 
 ```bash
-composer install --working-dir=packages/<pkg>
+composer update --working-dir=packages/<pkg>
 ```
 
-This installs `vendor/` for the new package and generates `packages/<pkg>/composer.lock`.
+This installs `vendor/` for the new package and generates `packages/<pkg>/composer.lock`, which is gitignored and must not be committed.
 
 ## Step 8: README and CHANGELOG
 
@@ -211,7 +212,8 @@ This installs `vendor/` for the new package and generates `packages/<pkg>/compos
 - [ ] `src/` implemented per `package-arch.md`
 - [ ] `tests/specs/` implemented per `unit-tests.md`
 - [ ] Root `composer.json` `test:<pkg>` script added
-- [ ] `composer install --working-dir=packages/<pkg>` runs successfully
+- [ ] `composer update --working-dir=packages/<pkg>` runs successfully
+- [ ] `packages/<pkg>/composer.lock` remains gitignored (not committed)
 - [ ] Internal `"require"` edges respect dependency direction; verify with `php run deps <pkg>` (see [`docs/dependencies.md`](../docs/dependencies.md#inspecting-internal-dependencies))
 - [ ] `composer run lint:ci` passes from the package directory
 - [ ] `composer run test` passes from the package directory
