@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Lacus\CpfVal\Tests;
+namespace Lacus\CpfUtils\Tests\Utils;
 
 use TypeError;
 

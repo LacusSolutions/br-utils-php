@@ -4,7 +4,7 @@
 
 ### BREAKING CHANGES
 
-- **Dependencies** — Requires `lacus/cnpj-utils` `~3.0.0` and `lacus/cpf-utils` `~2.0.0`.
+- **Dependencies** — Requires `lacus/cnpj-utils` `~3.0.0` and `lacus/cpf-utils` `~2.0.0`; `CpfValidator` and `cpf_val()` now come from `lacus/cpf-val` v2.
 
 ## 2.0.1
 

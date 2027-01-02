@@ -6,7 +6,7 @@ namespace Lacus\CpfUtils\Tests;
 
 use Lacus\CpfFmt\Tests\CpfFormatterTestCases;
 use Lacus\CpfUtils\Tests\Utils\CpfGeneratorTestCases;
-use Lacus\CpfVal\Tests\CpfValidatorTestCases;
+use Lacus\CpfUtils\Tests\Utils\CpfValidatorTestCases;
 
 trait CpfUtilsTestCases
 {

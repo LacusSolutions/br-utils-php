@@ -6,7 +6,7 @@ namespace Lacus\CpfUtils\Tests;
 
 use function Lacus\CpfUtils\cpf_val;
 
-use Lacus\CpfVal\Tests\CpfValidatorTestCases;
+use Lacus\CpfUtils\Tests\Utils\CpfValidatorTestCases;
 use PHPUnit\Framework\TestCase;
 
 class CpfValidatorFunctionTest extends TestCase

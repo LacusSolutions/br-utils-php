@@ -4,7 +4,7 @@
 
 ### BREAKING CHANGES
 
-- **Dependencies** — Requires `lacus/cpf-fmt`, `lacus/cpf-gen`, and `lacus/cpf-val` `~2.0.0`.
+- **PHP & dependencies** — Minimum PHP raised to `^8.2`; requires `lacus/cpf-fmt`, `lacus/cpf-gen`, and `lacus/cpf-val` `~2.0.0`, with `CpfValidator` and `cpf_val()` delegating to the `Lacus\BrUtils\Cpf\` v2 API.
 
 ## 1.1.1
 
