@@ -42,5 +42,5 @@ function cpf_gen(
 
 function cpf_val(string $cpfString): bool
 {
-    return \Lacus\CpfVal\cpf_val($cpfString);
+    return \Lacus\BrUtils\Cpf\cpf_val($cpfString);
 }
