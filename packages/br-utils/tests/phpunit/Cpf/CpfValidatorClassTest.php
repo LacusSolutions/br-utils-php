@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Lacus\BrUtils\Tests\Legacy\Cpf;
 
 use Lacus\BrUtils\Cpf\CpfValidator;
-use Lacus\CpfVal\Tests\CpfValidatorTestCases;
+use Lacus\CpfUtils\Tests\Utils\CpfValidatorTestCases;
 use PHPUnit\Framework\TestCase;
 
 class CpfValidatorClassTest extends TestCase

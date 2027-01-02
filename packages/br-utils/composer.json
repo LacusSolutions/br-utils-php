@@ -78,8 +78,7 @@
     },
     "files": [
       "src/BrUtils/Cpf/cpf-fmt.php",
-      "src/BrUtils/Cpf/cpf-gen.php",
-      "src/BrUtils/Cpf/cpf-val.php"
+      "src/BrUtils/Cpf/cpf-gen.php"
     ]
   },
   "autoload-dev": {
@@ -88,7 +87,6 @@
       "Lacus\\BrUtils\\Tests\\Legacy\\": "tests/phpunit/",
       "Lacus\\CpfFmt\\Tests\\": "vendor/lacus/cpf-fmt/tests/",
       "Lacus\\CpfGen\\Tests\\": "vendor/lacus/cpf-gen/tests/",
-      "Lacus\\CpfVal\\Tests\\": "vendor/lacus/cpf-val/tests/",
       "Lacus\\CpfUtils\\Tests\\": "vendor/lacus/cpf-utils/tests/"
     }
   }
