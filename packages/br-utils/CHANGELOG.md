@@ -2,9 +2,26 @@
 
 ## 3.0.0
 
+### 🎉 v3 at a glance 🎊
+
+- 🆕 **CPF v2 API** — `lacus/cpf-utils` `~2.0.0` and its bundled `lacus/cpf-fmt`, `lacus/cpf-gen`, and `lacus/cpf-val` v2 packages are now used; CPF resources come from those packages under `Lacus\BrUtils\Cpf\`.
+- ⚙️ **CPF options objects** — CPF formatter and generator options accept `CpfFormatterOptions` / `CpfGeneratorOptions` instances or named option arrays, with per-call overrides.
+- 🛡️ **Structured CPF errors** — Typed `TypeError` / `Exception` hierarchies from the bundled CPF packages replace `InvalidArgumentException`.
+
 ### BREAKING CHANGES
 
-- **Dependencies** — Requires `lacus/cnpj-utils` `~3.0.0` and `lacus/cpf-utils` `~2.0.0`; `CpfValidator` and `cpf_val()` now come from `lacus/cpf-val` v2.
+- **Dependencies** — Requires `lacus/cnpj-utils` `~3.0.0` and `lacus/cpf-utils` `~2.0.0`.
+- **Removed CPF local wrappers** — `CpfFormatter`, `CpfFormatterOptions`, `CpfGenerator`, `CpfGeneratorOptions`, `CpfUtils`, `CpfValidator`, and the `cpf-fmt.php` / `cpf-gen.php` helper files were removed from this package; the classes and helpers are provided by the bundled CPF packages (same `Lacus\BrUtils\Cpf\` namespace, v2 signatures).
+- **CPF signatures** — `format()` and `isValid()` accept `string|list<string>` and throw typed input errors; `format()` adds `encode` and `CpfFormatterOptions`; `generate()` takes `?CpfGeneratorOptions` as its first argument (was `?bool $format`), followed by `$format` and `$prefix`.
+- **CPF behavior** — Formatter `onFail` defaults to `''` (was returning the original input) and receives `CpfFormatterException`; zeroed-base (`000000000`) and repeated-digit (`111111111`) prefixes, plus repeated-digit CPFs, are rejected; invalid option usage throws typed exceptions instead of `InvalidArgumentException`.
+- **CPF helpers** — `cpf_fmt()`, `cpf_gen()`, and `cpf_val()` are no longer autoloaded by this package; they come from `lacus/cpf-fmt`, `lacus/cpf-gen`, and `lacus/cpf-val` (same namespace, v2 signatures).
+
+### New features
+
+- **CPF options objects** — Pass `CpfFormatterOptions` / `CpfGeneratorOptions` instances or arrays to `BrUtils(cpf: [...])`, `CpfUtils`, or per-call methods; options instances are stored by reference.
+- **CPF array input** — `$utils->cpf->format()` and `->isValid()` concatenate a `list<string>`.
+- **URL encoding** — `$utils->cpf->format()` supports the `encode` option.
+- **Structured CPF exceptions** — Typed `TypeError` / `Exception` hierarchies propagate through `$utils->cpf`.
 
 ## 2.0.1
 
