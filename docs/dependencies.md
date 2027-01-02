@@ -15,7 +15,7 @@ Reverse edges (e.g. `commons` importing from `cnpj-fmt`) are forbidden.
 
 - Do not add per-package build, lint, or analysis tooling to `"require-dev"` of multiple packages individually. Shared dev tooling lives in the root `composer.json`.
 - Each package has its own `composer.json` and `vendor/`, and there is no hoisted workspace install. Internal dependencies must reference published Packagist versions, not path repositories. CI registers local monorepo packages as temporary path repositories for validation; never commit that setup to package manifests.
-- `packages/*/composer.lock` and `vendor/` are gitignored; do not commit lockfiles.
+- `packages/*/composer.lock` and `vendor/` are gitignored; do not commit package lockfiles. The root `composer.lock` is tracked and must stay in sync with root `composer.json`.
 
 ### When maintainer approval is NOT needed
 
@@ -82,13 +82,15 @@ cd php && git tag -l "$(jq -r '.name' packages/<pkg>/composer.json)@*" | sort -V
 
 Tags use the package's Composer name (`lacus/<pkg>` for most packages, `lacus/br-utils-commons` for `commons`). Strip the `<composer-name>@` prefix to get the bare SemVer (e.g. `1.1.0`), then write `~1.1.0`. For `lacus/br-utils-commons`, bump the caret minor line instead (e.g. `^1.0` → `^1.1`) when a new minor release should be adopted.
 
-After editing any `composer.json` dependency field, resolve it locally to verify the constraint:
+After editing a package `composer.json` dependency field, resolve it locally to verify the constraint:
 
 ```bash
 composer update --working-dir=packages/<pkg>
 ```
 
-This also regenerates `packages/<pkg>/composer.lock`, which is gitignored. Commit only the `composer.json` change. When internal packages are not yet published, register local monorepo packages as temporary path repositories for local verification, as CI does; do not commit those repositories.
+This also regenerates `packages/<pkg>/composer.lock`, which is gitignored. Commit only the package `composer.json` change. When internal packages are not yet published, register local monorepo packages as temporary path repositories for local verification, as CI does; do not commit those repositories.
+
+For root `composer.json` dependency changes, resolve with `composer update` from the repo root and commit the updated root `composer.lock` alongside `composer.json`; the root lockfile is tracked and CI/release workflows install from it.
 
 ## Dependency direction reference
 

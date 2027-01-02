@@ -21,7 +21,7 @@ Use the [dependency policy guide](../docs/dependencies.md) for version constrain
 - Follow the strict dependency direction: `commons → {cpf,cnpj}-dv → {cpf,cnpj}-{fmt,gen,val} → {cpf,cnpj}-utils → br-utils`. Reverse edges are forbidden.
 - Do not add per-package build, lint, or analysis tooling to `"require-dev"` of multiple packages individually; shared dev tooling lives in the root `composer.json`.
 - Each package has its own `composer.json` and `vendor/`; internal dependencies must reference published Packagist versions, not path repositories. CI registers local monorepo packages as temporary path repositories for validation; keep that setup in the workflow, never in committed package manifests.
-- Package lockfiles (`packages/*/composer.lock`) and `vendor/` directories are gitignored; never commit them.
+- Package lockfiles (`packages/*/composer.lock`) and `vendor/` directories are gitignored; never commit them. The root `composer.lock` is tracked and must be updated with root `composer.json` dependency changes.
 
 ### When developer approval is NOT needed
 
@@ -35,7 +35,9 @@ Bumping an **already-declared internal dependency** to a new published semver ra
 4. Confirm the proposed edge respects dependency direction; a reverse edge will show up as an unexpected branch in the forward tree.
 5. If approval is needed, stop and ask; do not speculatively add the dependency.
 
-After editing any `composer.json` dependency field, resolve it locally to verify the constraint with `composer update --working-dir=packages/<pkg>` (or `composer install` when the lockfile already matches). Commit only the `composer.json` change; `packages/<pkg>/composer.lock` is gitignored.
+After editing a package `composer.json` dependency field, resolve it locally to verify the constraint with `composer update --working-dir=packages/<pkg>` (or `composer install` when the lockfile already matches). Commit only the package `composer.json` change; `packages/<pkg>/composer.lock` is gitignored.
+
+For root `composer.json` dependency changes, resolve with `composer update` from the repo root and commit the updated root `composer.lock` alongside `composer.json`; the root lockfile is tracked and CI/release workflows install from it.
 
 ## Changelog
 
