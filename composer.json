@@ -61,17 +61,12 @@
   },
   "autoload": {
     "psr-4": {
-      "Lacus\\CpfUtils\\": "src/"
-    },
-    "files": [
-      "src/cpf_utils.php"
-    ]
+      "Lacus\\BrUtils\\Cpf\\": "src/"
+    }
   },
   "autoload-dev": {
     "psr-4": {
-      "Lacus\\CpfUtils\\Tests\\": "tests/",
-      "Lacus\\CpfFmt\\Tests\\": "vendor/lacus/cpf-fmt/tests/",
-      "Lacus\\CpfGen\\Tests\\": "vendor/lacus/cpf-gen/tests/"
+      "Lacus\\BrUtils\\Tests\\Cpf\\": "tests/specs/"
     }
   }
 }
