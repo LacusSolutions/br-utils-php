@@ -2,7 +2,7 @@
 
 This file is the **primary entry point** for AI agents working in the PHP subrepo. Read this file first. It provides baseline rules for every task and links to the specialized harnesses in [`.agents/`](.agents/) for task-specific instructions.
 
-**Reference standard:** `packages/commons` and `packages/cnpj-*` reflect the current v2 conventions. `packages/cpf-*` (except `cpf-dv`) still follow older v1 patterns (PHPUnit, legacy namespaces, `*Test.php` files) and are being migrated. Match `cnpj-*` for new or updated packages.
+**Reference standard:** All packages use the **v2** conventions: `Lacus\BrUtils\{Cpf|Cnpj|Commons}\` namespaces (with `Lacus\BrUtils` as the top-level façade class), typed exception hierarchies, and Pest 3 tests (except the `commons` foundation package, which keeps its PHPUnit 10 suite). `cnpj-*` and `cpf-*` are parallel references; match the sibling package and the conventions below for new or updated code.
 
 ## Instruction precedence
 
@@ -109,7 +109,7 @@ See the [CI and release guide](docs/ci-release.md) for the full pipeline (matrix
 
 ### PHP version and strictness
 
-- Require `"php": "^8.2"` in all modern (v2) packages.
+- Require `"php": "^8.2"` in all packages.
 - Every PHP file must start with `declare(strict_types=1);`.
 - Use typed properties, parameters, and return types.
 
@@ -128,7 +128,7 @@ Avoid adding per-package configuration files for shared tools (e.g. no `.php-cs-
 
 ### PHPDoc
 
-See [`.agents/phpdoc.md`](.agents/phpdoc.md) for conventions (class/method docs, `@throws`, `@param`, `@property-read`, constants, tone).
+See [`.agents/phpdoc.md`](.agents/phpdoc.md) for conventions (class/method docs, `@throws`, `@param`, `@property`, constants, tone).
 
 ### Commit scope
 

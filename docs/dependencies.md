@@ -1,6 +1,6 @@
 # Dependency policy
 
-Dependencies in `br-utils-php` follow a strict policy: approval before adding new ones, a fixed package direction, Packagist semver constraints, and per-package lockfiles. The `run deps` CLI prints the internal graph.
+Dependencies in `br-utils-php` follow a strict policy: approval before adding new ones, a fixed package direction, Packagist semver constraints, and per-package `vendor/` installs (with gitignored lockfiles). The `run deps` CLI prints the internal graph.
 
 ## Hard rules
 
@@ -14,11 +14,12 @@ commons → {cpf,cnpj}-dv → {cpf,cnpj}-{fmt,gen,val} → {cpf,cnpj}-utils → 
 Reverse edges (e.g. `commons` importing from `cnpj-fmt`) are forbidden.
 
 - Do not add per-package build, lint, or analysis tooling to `"require-dev"` of multiple packages individually. Shared dev tooling lives in the root `composer.json`.
-- Each package has its own `composer.json` and `vendor/`, and there is no hoisted workspace install. Internal dependencies must reference published Packagist versions, not path repositories.
+- Each package has its own `composer.json` and `vendor/`, and there is no hoisted workspace install. Internal dependencies must reference published Packagist versions, not path repositories. CI registers local monorepo packages as temporary path repositories for validation; never commit that setup to package manifests.
+- `packages/*/composer.lock` and `vendor/` are gitignored; do not commit lockfiles.
 
 ### When maintainer approval is NOT needed
 
-Bumping an **already-declared internal dependency** to a new published semver range that mirrors what a sibling package uses (e.g. upgrading `lacus/cnpj-dv: ~1.1.0` to `~1.2.0` across all packages) is safe to replicate without explicit approval. Verify the existing declaration before updating.
+Bumping an **already-declared internal dependency** to a new published semver range that mirrors what a sibling package uses (e.g. bumping an internal `-dv` constraint across all consumers) is safe to replicate without explicit approval. Verify the existing declaration before updating.
 
 ## Before changing dependencies
 
@@ -63,7 +64,7 @@ Use **tilde notation** (`~X.Y.Z`) for BR Utils monorepo packages (`lacus/cpf-*`,
 {
   "require": {
     "php": "^8.2",
-    "lacus/cnpj-dv": "~1.1.0",
+    "lacus/cnpj-dv": "~2.0.0",
     "lacus/br-utils-commons": "^1.0"
   }
 }
@@ -81,13 +82,13 @@ cd php && git tag -l "$(jq -r '.name' packages/<pkg>/composer.json)@*" | sort -V
 
 Tags use the package's Composer name (`lacus/<pkg>` for most packages, `lacus/br-utils-commons` for `commons`). Strip the `<composer-name>@` prefix to get the bare SemVer (e.g. `1.1.0`), then write `~1.1.0`. For `lacus/br-utils-commons`, bump the caret minor line instead (e.g. `^1.0` → `^1.1`) when a new minor release should be adopted.
 
-After editing any `composer.json` dependency field, install and regenerate the lockfile:
+After editing any `composer.json` dependency field, resolve it locally to verify the constraint:
 
 ```bash
-composer install --working-dir=packages/<pkg>
+composer update --working-dir=packages/<pkg>
 ```
 
-This updates `packages/<pkg>/composer.lock`. Commit the updated lockfile alongside the `composer.json` change.
+This also regenerates `packages/<pkg>/composer.lock`, which is gitignored. Commit only the `composer.json` change. When internal packages are not yet published, register local monorepo packages as temporary path repositories for local verification, as CI does; do not commit those repositories.
 
 ## Dependency direction reference
 
@@ -109,7 +110,7 @@ The root `composer.json` holds dev tooling used across all packages:
 - `ramsey/conventional-commits`: commit message validation
 - `symfony/process`, `symfony/filesystem`, `symfony/console`: used by lint scripts
 
-Package-level `"require-dev"` holds only the test runner for that package: `pestphp/pest` (v2 packages) or `phpunit/phpunit` (v1 legacy).
+Package-level `"require-dev"` holds only the test tooling for that package: `pestphp/pest` (plus `mockery/mockery` in the generator packages), or `phpunit/phpunit` with `spatie/phpunit-watcher` for the `commons` foundation.
 
 ## Changelog
 
@@ -122,5 +123,5 @@ Adding or bumping a runtime `"require"` constraint in `packages/<pkg>/composer.j
 | Internal dependency graph (CLI) | `php run deps` (`scripts/Commands/DepsCommand.php`) |
 | Root dev tooling | `composer.json` `"require-dev"` |
 | Package runtime deps | `packages/<pkg>/composer.json` `"require"` |
-| Package lockfile | `packages/<pkg>/composer.lock` |
+| Package lockfile | `packages/<pkg>/composer.lock` (gitignored; do not commit) |
 | Canonical package config | `packages/cnpj-fmt/composer.json` |

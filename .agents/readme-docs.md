@@ -6,7 +6,7 @@ triggers:
   - creating or updating a package README
   - rewriting or reviewing README.md or README.pt.md
   - editing the root PHP repository README
-  - npm or package documentation
+  - package or repository documentation
   - translating README to Portuguese (README.pt.md)
 ---
 
@@ -42,7 +42,7 @@ Read the [README authoring guide](../docs/readme-authoring.md) before writing or
 - [ ] Error behavior (throw vs onFail) is explicit
 - [ ] Sub-package README links present (aggregators)
 - [ ] CHANGELOG footer links to packages/<pkg>/CHANGELOG.md
-- [ ] README.pt.md link present (v2 packages)
+- [ ] README.pt.md link present (all packages except the English-only `commons` foundation)
 - [ ] README.pt.md updated when README.md changes
 - [ ] README.pt.md omits badges row and ## Suporte a PHP
 - [ ] Footer boilerplate unchanged

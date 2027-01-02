@@ -11,7 +11,7 @@ triggers:
 
 # domain-parity
 
-Use this harness when a change touches CPF packages and you need to know whether the symmetric CNPJ package requires the same change, or when reviewing whether the two domains stay in sync. The [domain parity guide](../docs/domain-parity.md) lists package pairing, migration asymmetry, intentional divergences, and key comparison files.
+Use this harness when a change touches CPF packages and you need to know whether the symmetric CNPJ package requires the same change, or when reviewing whether the two domains stay in sync. The [domain parity guide](../docs/domain-parity.md) lists package pairing, shared conventions, intentional divergences, and key comparison files.
 
 ## Repository constraints
 

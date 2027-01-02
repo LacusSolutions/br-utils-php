@@ -6,7 +6,7 @@ triggers:
   - implementing or changing an aggregator package
   - adding a method or option to CpfUtils, CnpjUtils, or BrUtils
   - reviewing aggregator src/ structure
-  - updating cpf-utils or cnpj-utils after a sub-package API change
+  - updating cpf-utils, cnpj-utils, or br-utils after a sub-package API change
 ---
 
 # aggregator-package
@@ -15,38 +15,39 @@ Implement and maintain the three aggregator packages (`cpf-utils`, `cnpj-utils`,
 
 ## Repository constraints
 
-- Aggregator packages are **thin wrappers**: they delegate to sub-package class instances and add no new business logic.
-- Aggregator packages depend on sub-packages via their published Packagist versions (`lacus/cnpj-fmt: ^2.0`, etc.); sub-packages must not depend on aggregators. After changing aggregator `"require"` constraints, confirm the graph with `php run deps` (see [`docs/dependencies.md`](../docs/dependencies.md#inspecting-internal-dependencies)).
-- Tests in aggregator packages import from their `vendor/` sub-packages (installed per-package).
+- Aggregator packages are **thin facades**: they delegate to bundled sub-package instances and add no new business logic.
+- Aggregator packages depend on bundled packages through published Packagist constraints; sub-packages must not depend on aggregators. Current edges:
+  - `cpf-utils` → `lacus/cpf-fmt` `~2.0.0`, `lacus/cpf-gen` `~2.0.0`, `lacus/cpf-val` `~2.0.0`
+  - `cnpj-utils` → `lacus/cnpj-fmt` `~3.0.0`, `lacus/cnpj-gen` `~3.0.0`, `lacus/cnpj-val` `~3.0.0`
+  - `br-utils` → `lacus/cpf-utils` `~2.0.0`, `lacus/cnpj-utils` `~3.0.0`
+  After changing aggregator `"require"` constraints, confirm the graph with `php run deps` (see [`docs/dependencies.md`](../docs/dependencies.md#inspecting-internal-dependencies)).
+- Leaf classes, options objects, exceptions, enums, and snake_case helpers live in the bundled leaf packages and share the domain namespace (`Lacus\BrUtils\Cpf\`, `Lacus\BrUtils\Cnpj\`). Aggregators do not define local subclasses, wrapper classes, or helper files.
+- Tests in aggregator packages import bundled leaf classes from their `vendor/` sub-packages (installed per-package) and the facade from the package `src/`.
 
-## Migration context
+## Package map
 
-`cnpj-utils` is **v2** (complete). `cpf-utils` and `br-utils` are **v1** (being migrated). When updating these packages, follow the `cnpj-utils` pattern as the reference.
+| Package | Facade namespace | `src/` layout | Bundled resources |
+|---------|------------------|---------------|-------------------|
+| `cpf-utils` | `Lacus\BrUtils\Cpf\` | `src/CpfUtils.php` | `lacus/cpf-fmt`, `lacus/cpf-gen`, `lacus/cpf-val` |
+| `cnpj-utils` | `Lacus\BrUtils\Cnpj\` | `src/CnpjUtils.php` | `lacus/cnpj-fmt`, `lacus/cnpj-gen`, `lacus/cnpj-val` |
+| `br-utils` | `Lacus\BrUtils` | `src/BrUtils.php` | `lacus/cpf-utils`, `lacus/cnpj-utils` |
 
-| Package | Generation | Namespace | Pattern |
-|---------|------------|-----------|---------|
-| `cnpj-utils` | v2 | `Lacus\BrUtils\Cnpj\` | Direct class imports from leaf packages |
-| `cpf-utils` | v1 | `Lacus\CpfUtils\` | Thin subclass re-exports in `src/` |
-| `br-utils` | v1 (main) | `Lacus\BrUtils\` | `__get` magic property + `getCpfUtils()` / `getCnpjUtils()` |
+No `{domain}-utils.php` helper file is shipped by aggregator packages. Helpers such as `cpf_fmt()`, `cpf_gen()`, `cpf_val()`, `cnpj_fmt()`, `cnpj_gen()`, and `cnpj_val()` are autoloaded from the bundled leaf packages, and `CpfUtils` / `CnpjUtils` delegate to leaf classes from the same namespace.
 
 ## `src/` layout
 
-### v2 aggregator (`cnpj-utils`)
+### Domain aggregators (`cpf-utils`, `cnpj-utils`)
 
 ```
 src/
-  CnpjUtils.php       # Main façade class — delegates to CnpjFormatter, CnpjGenerator, CnpjValidator
-  cnpj-utils.php      # snake_case re-export helpers (Composer "files")
+  CpfUtils.php       # Facade delegating to CpfFormatter, CpfGenerator, CpfValidator
+  CnpjUtils.php      # Facade delegating to CnpjFormatter, CnpjGenerator, CnpjValidator
 ```
 
-`CnpjUtils` imports classes directly from the `Lacus\BrUtils\Cnpj\` namespace (shared namespace with leaf packages):
+`CpfUtils` and `CnpjUtils` reference leaf classes from the shared domain namespace. CPF has no validator options, so `CpfUtils` configures only formatter and generator; `CnpjUtils` also accepts validator options.
 
 ```php
 namespace Lacus\BrUtils\Cnpj;
-
-use Lacus\BrUtils\Cnpj\CnpjFormatter;
-use Lacus\BrUtils\Cnpj\CnpjGenerator;
-use Lacus\BrUtils\Cnpj\CnpjValidator;
 
 class CnpjUtils
 {
@@ -68,26 +69,20 @@ class CnpjUtils
 }
 ```
 
+`CpfUtils` follows the same pattern with `CpfFormatterOptions|array $formatter = []` and `CpfGeneratorOptions|array $generator = []`; its validator is always a default `CpfValidator`.
+
 ### Top aggregator (`br-utils`)
 
 ```
 src/
-  BrUtils.php         # @property-read $cpf, $cnpj via __get
-  CpfUtils.php        # Thin v1 wrapper (extends or wraps lacus/cpf-utils)
-  CnpjUtils.php       # Thin wrapper (extends or wraps lacus/cnpj-utils)
-  Cpf/
-    CpfFormatter.php, CpfGenerator.php, CpfValidator.php
-    cpf_utils.php      # snake_case helpers
-  Cnpj/
-    CnpjFormatter.php, CnpjGenerator.php, CnpjValidator.php
-    cnpj_utils.php
+  BrUtils.php        # namespace Lacus; class BrUtils exposes $cpf / $cnpj
 ```
 
-`BrUtils` exposes `$brUtils->cpf` and `$brUtils->cnpj` via `__get` / `getCpfUtils()` / `getCnpjUtils()`.
+`BrUtils` accepts a pre-built `CpfUtils` / `CnpjUtils` instance or a configuration array spread into the domain utils constructor, and exposes `$brUtils->cpf` / `$brUtils->cnpj` via `__get`, alongside `getCpfUtils()` / `getCnpjUtils()`. There are no `src/Cpf/` or `src/Cnpj/` wrapper directories or helper files.
 
 ## Constructor pattern (v2)
 
-The constructor accepts sub-package `*Options` instances or plain associative arrays for each sub-package:
+The domain aggregator constructor accepts component `*Options` instances or associative arrays for each configurable component:
 
 ```php
 public function __construct(
@@ -103,11 +98,11 @@ public function __construct(
 }
 ```
 
-This lets callers pass pre-configured `*Options` instances or a flat options array, mirroring how individual classes accept their options.
+Options instances passed in are stored by reference, so mutating them later affects subsequent calls without per-call overrides.
 
 ## PHPDoc on constructor
 
-The aggregator constructor must declare every `@throws` that any of its composed sub-package constructors can raise. Use the PHPStan array shape syntax for array parameters:
+The aggregator constructor must declare every `@throws` that any of its composed sub-package constructors can raise. Use PHPStan array shape syntax for array parameters:
 
 ```php
 /**
@@ -124,42 +119,65 @@ The aggregator constructor must declare every `@throws` that any of its composed
  */
 ```
 
+`BrUtils` documents `CpfUtils|array{formatter?: ..., generator?: ...}` and `CnpjUtils|array{...}` shapes and lists the propagated CPF and CNPJ exceptions.
+
 ## Delegating methods
 
 Each method on the aggregator must directly delegate to the corresponding sub-package instance:
 
 ```php
-public function format(string|array $cnpjInput, ...): string
-{
-    return $this->formatter->format($cnpjInput, ...);
+/**
+ * @param string|list<string> $cnpjInput
+ * @param CnpjFormatterOptions|array{...}|null $options
+ *
+ * @throws CnpjFormatterInputTypeError If the input is not a string or array of strings.
+ */
+public function format(
+    $cnpjInput,
+    $options = null,
+    // ...named options...
+): string {
+    return $this->formatter->format(
+        $cnpjInput,
+        $options,
+        // ...named options...
+    );
 }
 ```
 
-Do not add business logic inside aggregator methods.
+Leave the method parameters untyped (with PHPDoc types) so invalid input reaches the leaf class and throws the typed `*InputTypeError` instead of a native `TypeError`. Do not add business logic inside aggregator methods.
 
 ## Tests
 
-Aggregator tests import from the installed `vendor/` sub-packages. Since each package has its own `vendor/`, tests resolve classes via the package's own `composer.json` autoload.
+Aggregator suites use Pest 3 and live in `tests/specs/`:
 
-For v1 aggregators (`cpf-utils`, `br-utils`), tests share case logic via traits loaded from `vendor/`, e.g. `CpfUtilsTestCases`, `CnpjFormatterTestCases`. Reference: `packages/br-utils/tests/CpfUtilsTest.php`.
+- `packages/cpf-utils/tests/specs/CpfUtils.spec.php`
+- `packages/cnpj-utils/tests/specs/CnpjUtils.spec.php`
+- `packages/br-utils/tests/specs/BrUtils.spec.php`
+
+Tests exercise the facade directly against the bundled leaf classes; do not add shared test traits or PHPUnit files. See [`.agents/unit-tests.md`](unit-tests.md).
 
 ## Aggregator cascade after sub-package API change
 
-When a leaf package gains a new option, method, or exception:
+When a leaf package gains or changes an option, method, or exception:
 
-1. Update the aggregator's `__construct` signature to accept the new option.
+1. Update the aggregator constructor signature and facade PHPDoc for the new option or signature.
 2. Add the new `@throws` annotations for any new exceptions.
-3. Add a delegation method if the sub-package gains a new method.
-4. Update the aggregator's `README.md` options table.
+3. Update or add a delegation method if the leaf package gains a method.
+4. Update the aggregator's `README.md` options table and API section.
 5. Add a CHANGELOG entry per [`.agents/changelogs.md`](changelogs.md).
+6. If the change affects `br-utils`, update `BrUtils` PHPDoc, README, and CHANGELOG as well.
+
+Bundled leaf classes and helpers are exposed through the dependency's autoload, not through a local re-export list.
 
 ## Checklist
 
-- [ ] Aggregator class constructor accepts `*Options` instance or associative array per sub-package
-- [ ] All delegation methods call sub-package methods directly (no added logic)
-- [ ] PHPDoc lists every `@throws` from all composed constructors
+- [ ] Aggregator constructor accepts `*Options` instances or associative arrays per configurable component
+- [ ] No local leaf subclasses, wrapper classes, or helper files
+- [ ] Delegation methods call bundled leaf methods directly (no added logic)
+- [ ] PHPDoc lists every `@throws` from all composed constructors and delegated methods
 - [ ] CHANGELOG entry added if public API changed
-- [ ] README options table updated to reflect sub-package option changes
+- [ ] README options table and API section updated to reflect sub-package option changes
 - [ ] Tests validate delegation behavior
 
 ## Package-level overrides
@@ -170,6 +188,6 @@ Before applying this harness, check whether the target package defines `packages
 
 | Concern | Canonical file |
 |---------|---------------|
-| v2 aggregator class | `packages/cnpj-utils/src/CnpjUtils.php` |
+| Domain aggregator facade | `packages/cnpj-utils/src/CnpjUtils.php`, `packages/cpf-utils/src/CpfUtils.php` |
 | Top aggregator with `__get` | `packages/br-utils/src/BrUtils.php` |
-| v1 aggregator tests with trait | `packages/br-utils/tests/CpfUtilsTest.php` |
+| Aggregator specs | `packages/cnpj-utils/tests/specs/CnpjUtils.spec.php`, `packages/cpf-utils/tests/specs/CpfUtils.spec.php`, `packages/br-utils/tests/specs/BrUtils.spec.php` |
